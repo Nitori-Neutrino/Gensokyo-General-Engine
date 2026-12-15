@@ -1,0 +1,33 @@
+# ============================================================================
+# G2E 包配置（由 CMake 生成，请勿手工修改）
+#
+# 使用方式：
+#   find_package(G2E 1.0 CONFIG REQUIRED)
+#   target_link_libraries(app PRIVATE G2E::instance)
+#
+# 可用目标（按依赖从底到顶）：
+#   G2E::data  G2E::interface  G2E::object  G2E::graphic
+#   G2E::win32 G2E::game       G2E::instance
+#
+# 推荐包含风格：
+#   #include <G2E/graphic/Renderer.h>
+# 兼容工程内部的模块风格（同样有效）：
+#   #include <graphic/Renderer.h>
+# ============================================================================
+@PACKAGE_INIT@
+
+include("${CMAKE_CURRENT_LIST_DIR}/G2ETargets.cmake")
+
+# 头文件根目录：<prefix>/include/G2E
+set_and_check(G2E_INCLUDE_DIR "@PACKAGE_G2E_INSTALL_INCLUDEDIR@")
+
+# 同时提供 <prefix>/include（推荐 <G2E/...>）与 <prefix>/include/G2E（<模块/...>）。
+set(G2E_INCLUDE_DIRS
+    "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@"
+    "${G2E_INCLUDE_DIR}"
+)
+
+# G2E::instance 已传递链接全部底层模块，通常只需链接它。
+set(G2E_LIBRARIES G2E::instance)
+
+check_required_components(G2E)
