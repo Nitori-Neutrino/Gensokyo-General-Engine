@@ -2,6 +2,12 @@ package gge.engine.graphic;
 
 import gge.abi.graphic.ABIRenderer;
 import gge.abi.graphic.ABIRenderer.ABIDeviceState;
+import gge.abi.graphic.ABIRenderer.ABIDynamicInstanceRingBufferStats;
+import gge.abi.graphic.ABIRenderer.ABIFrameTimeStats;
+import gge.abi.graphic.ABIRenderer.ABIGpuResourceStats;
+import gge.abi.graphic.ABIRenderer.ABIGpuUploadStats;
+import gge.abi.graphic.ABIRenderer.ABIPipelineStateCacheStats;
+import gge.abi.graphic.ABIRenderer.ABISpriteCullingStats;
 import gge.abi.graphic.ABICom;
 import gge.framework.object.Sprite;
 
@@ -103,7 +109,7 @@ class Renderer {
         return ABIRenderer.initEx(rawHandle, hwnd, driverType, deviceFlags) >= 0;
     }
 
-    /** 释放 D3D 资源但保留对象。 */
+    /** 释放 D3D 资源但保留对象（借用句柄也可调用，不属于 destroy）。 */
     public function release():Void {
         ABIRenderer.release(rawHandle);
     }
@@ -157,6 +163,82 @@ class Renderer {
 
     public function resize(width:Int, height:Int):Bool {
         return ABIRenderer.resize(rawHandle, width, height) >= 0;
+    }
+
+    /**
+     * 尝试从交换链 Resize 失败（Lost）中恢复，或重试尚未完成的目标尺寸。
+     * 正常帧循环中 `beginFrame()` 会自动调用，一般无需手动调用。
+     */
+    public function recover():Bool {
+        return ABIRenderer.swapchainRecover(swapchain) >= 0;
+    }
+
+    /** 是否存在尚未成功应用的 Resize 目标尺寸。 */
+    public var hasPendingResize(get, never):Bool;
+
+    inline function get_hasPendingResize():Bool {
+        return ABIRenderer.swapchainHasPendingResize(swapchain);
+    }
+
+    /** 最近一次 Resize / 恢复的结果（HRESULT，非负为成功）。 */
+    public var lastResizeResult(get, never):Int;
+
+    inline function get_lastResizeResult():Int {
+        return ABIRenderer.swapchainGetLastResizeResult(swapchain);
+    }
+
+    // ------------------------------------------------------------ Device Lost 恢复
+
+    /**
+     * 刷新并返回设备状态：设备丢失时返回移除原因（负 HRESULT），正常返回 0。
+     * `Lost` / `Failed` 状态会直接返回对应原因。
+     */
+    public function checkDeviceStatus():Int {
+        return ABIRenderer.rendererCheckDeviceStatus(rawHandle);
+    }
+
+    /**
+     * 从 Device Lost 完整恢复（幂等）：
+     * 释放所有引用旧设备的资源（D2D 上下文/目标、D2D 与 GPU 纹理缓存、批量管线、
+     * TextLayout 缓存、Swapchain/视图/GPU 计时器等）→ 重建 D3D11/D2D 设备 →
+     * 重新初始化 Render2D 与 Swapchain。ClearColor / VSync / 过滤 / 缓存预算等设置保留。
+     *
+     * 任一步失败都可再次调用重试；正常帧循环中 `beginFrame()` 会检测设备丢失并自动调用。
+     */
+    public function recoverDeviceLost():Bool {
+        return ABIRenderer.rendererRecoverDeviceLost(rawHandle) >= 0;
+    }
+
+    /** 当前 GPU 资源所属设备代次（与纹理缓存条目的代次一致）。 */
+    public var resourceGeneration(get, never):Int;
+
+    inline function get_resourceGeneration():Int {
+        return ABIRenderer.getResourceGeneration(rawHandle);
+    }
+
+    /** 最近一次完整恢复的结果（HRESULT，0 表示成功）。 */
+    public var lastRecoverResult(get, never):Int;
+
+    inline function get_lastRecoverResult():Int {
+        return ABIRenderer.rendererGetLastRecoverResult(rawHandle);
+    }
+
+    /**
+     * 设备代次：每次成功初始化或完整恢复后自增。
+     * 外部缓存的设备相关 D2D 资源（如纯色画刷）应据此失效并重建。
+     */
+    public var deviceGeneration(get, never):Int;
+
+    inline function get_deviceGeneration():Int {
+        return ABIRenderer.rendererGetDeviceGeneration(rawHandle);
+    }
+
+    /** 是否处于 Lost 或恢复失败（Failed）状态，需要调用 `recoverDeviceLost()`。 */
+    public var isDeviceLost(get, never):Bool;
+
+    inline function get_isDeviceLost():Bool {
+        final state = deviceState;
+        return state == ABIDeviceState.Lost || state == ABIDeviceState.Failed;
     }
 
     public function setClearColor(r:Float, g:Float, b:Float, a:Float = 1):Void {
@@ -359,7 +441,7 @@ class Renderer {
         public var spriteFilter(get, never):Int;
         inline function get_spriteFilter():Int return ABIRenderer.getSpriteFilter(rawHandle);
 
-        /** GPU 批次实例容量；超过时自动扩容。`capacity <= 0` 恢复默认值。 */
+        /** GPU 批次实例环形缓冲容量（元素数）；单次批次超过容量才自动扩容。`capacity <= 0` 恢复默认值。 */
         public function setSpriteInstanceCapacity(capacity:Int):Bool {
             return ABIRenderer.setSpriteInstanceCapacity(rawHandle, cast capacity) >= 0;
         }
@@ -367,6 +449,43 @@ class Renderer {
         public var spriteInstanceCapacity(get, never):cpp.UInt64;
         inline function get_spriteInstanceCapacity():cpp.UInt64
             return ABIRenderer.getSpriteInstanceCapacity(rawHandle);
+
+        /** 精灵屏幕空间剔除开关（默认开启）。 */
+        public function setSpriteCullingEnabled(enabled:Bool):Void {
+            ABIRenderer.setSpriteCullingEnabled(rawHandle, enabled);
+        }
+
+        public var spriteCullingEnabled(get, never):Bool;
+        inline function get_spriteCullingEnabled():Bool
+            return ABIRenderer.isSpriteCullingEnabled(rawHandle);
+
+        /** 剔除边缘余量（屏幕像素，默认 0；负值按 0）。 */
+        public function setSpriteCullingMargin(margin:Float):Void {
+            ABIRenderer.setSpriteCullingMargin(rawHandle, margin);
+        }
+
+        public var spriteCullingMargin(get, never):Float;
+        inline function get_spriteCullingMargin():Float
+            return ABIRenderer.getSpriteCullingMargin(rawHandle);
+
+        /** 自定义剔除区域（屏幕像素）；无效矩形自动清除并回退到完整渲染目标。 */
+        public function setSpriteCullingRect(left:Float, top:Float, right:Float, bottom:Float):Void {
+            ABIRenderer.setSpriteCullingRect(rawHandle, left, top, right, bottom);
+        }
+
+        public function clearSpriteCullingRect():Void {
+            ABIRenderer.clearSpriteCullingRect(rawHandle);
+        }
+
+        public var hasSpriteCullingRect(get, never):Bool;
+        inline function get_hasSpriteCullingRect():Bool
+            return ABIRenderer.hasSpriteCullingRect(rawHandle);
+
+        /** 本帧剔除统计；`result >= 0` 表示有效。 */
+        public var spriteCullingStats(get, never):ABISpriteCullingStats;
+        inline function get_spriteCullingStats():ABISpriteCullingStats {
+            return ABIRenderer.getSpriteCullingStats(rawHandle);
+        }
 
         /** GPU 帧时间统计开关（默认开启）。 */
         public function setGpuTimerEnabled(enabled:Bool):Void {
@@ -401,6 +520,26 @@ class Renderer {
         public var spriteUploadBytes(get, never):cpp.UInt64;
         inline function get_spriteUploadBytes():cpp.UInt64 return ABIRenderer.getSpriteUploadBytes(rawHandle);
 
+        /** GPU 上传统计（D3D 纹理 / D2D 位图 / 实例缓冲；`result >= 0` 表示有效）。 */
+        public var gpuUploadStats(get, never):ABIGpuUploadStats;
+        inline function get_gpuUploadStats():ABIGpuUploadStats
+            return ABIRenderer.getGpuUploadStats(rawHandle);
+
+        /** 清零 GPU 上传统计（含累计值、峰值与帧计数）。 */
+        public function resetGpuUploadStats():Void {
+            ABIRenderer.resetGpuUploadStats(rawHandle);
+        }
+
+        /** CPU/GPU 帧耗时统计（毫秒；`result >= 0` 表示有效）。 */
+        public var frameTimeStats(get, never):ABIFrameTimeStats;
+        inline function get_frameTimeStats():ABIFrameTimeStats
+            return ABIRenderer.getFrameTimeStats(rawHandle);
+
+        /** 清零 CPU/GPU 帧耗时统计（累计、峰值与窗口样本）。 */
+        public function resetFrameTimeStats():Void {
+            ABIRenderer.resetFrameTimeStats(rawHandle);
+        }
+
         public var spriteCacheHits(get, never):cpp.UInt64;
         inline function get_spriteCacheHits():cpp.UInt64 return ABIRenderer.getSpriteCacheHits(rawHandle);
 
@@ -409,6 +548,14 @@ class Renderer {
 
         public var spriteCacheEvictions(get, never):cpp.UInt64;
         inline function get_spriteCacheEvictions():cpp.UInt64 return ABIRenderer.getSpriteCacheEvictions(rawHandle);
+
+        /** 当前 D2D 精灵位图缓存条目数。 */
+        public var d2dSpriteCacheCount(get, never):Int;
+        inline function get_d2dSpriteCacheCount():Int return ABIRenderer.getSpriteTextureCount(rawHandle).toInt();
+
+        /** 当前 GPU 精灵纹理缓存条目数。 */
+        public var gpuSpriteCacheCount(get, never):Int;
+        inline function get_gpuSpriteCacheCount():Int return ABIRenderer.getGpuSpriteTextureCount(rawHandle).toInt();
 
         public var spriteGpuBatchAvailable(get, never):Bool;
         inline function get_spriteGpuBatchAvailable():Bool return ABIRenderer.hasSpriteBatchPipeline(rawHandle);
@@ -442,6 +589,45 @@ class Renderer {
 
     public function clearSpriteCache():Void {
         ABIRenderer.clearSpriteCache(rawHandle);
+    }
+
+    /** 只清理 D2D 精灵位图缓存（保留 GPU 纹理缓存）。 */
+    public function clearD2DSpriteCache():Void {
+        ABIRenderer.clearD2DSpriteCache(rawHandle);
+    }
+
+    /** 只清理 GPU 精灵纹理缓存（保留 D2D 位图缓存）。 */
+    public function clearGpuSpriteCache():Void {
+        ABIRenderer.clearGpuSpriteCache(rawHandle);
+    }
+
+    /**
+     * 按 BitmapData storageID（`Sprite.textureStorageID`）显式释放对应精灵的
+     * D2D / GPU 缓存条目；返回是否至少释放了一个条目。
+     */
+    public function releaseSpriteTexture(storageID:cpp.UInt64):Bool {
+        return ABIRenderer.releaseSpriteTexture(rawHandle, storageID);
+    }
+
+    /** GPU 资源生命周期快照；`result >= 0` 表示有效。 */
+    public var gpuResourceStats(get, never):ABIGpuResourceStats;
+
+    inline function get_gpuResourceStats():ABIGpuResourceStats {
+        return ABIRenderer.getGpuResourceStats(rawHandle);
+    }
+
+    /** 管线状态缓存统计；`result >= 0` 表示有效。 */
+    public var pipelineStateCacheStats(get, never):ABIPipelineStateCacheStats;
+
+    inline function get_pipelineStateCacheStats():ABIPipelineStateCacheStats {
+        return ABIRenderer.getPipelineStateCacheStats(rawHandle);
+    }
+
+    /** 动态实例环形缓冲统计；`result >= 0` 表示有效。 */
+    public var spriteInstanceRingStats(get, never):ABIDynamicInstanceRingBufferStats;
+
+    inline function get_spriteInstanceRingStats():ABIDynamicInstanceRingBufferStats {
+        return ABIRenderer.getSpriteInstanceRingStats(rawHandle);
     }
 
     /**

@@ -22,6 +22,12 @@ class BitmapData {
     /** ABI 句柄；释放后为 0。 */
     public var handle(get, never):cpp.UInt64;
 
+    /**
+     * 是否由 `Path` 位图缓存统一管理生命周期。
+     * 为 true 时 `FlxGraphic` 不会在引用计数归零时销毁这张位图（缓存仍持有同一份像素）。
+     */
+    public var cacheManaged:Bool = false;
+
     var rawHandle:cpp.UInt64;
     var owned:Bool;
 
