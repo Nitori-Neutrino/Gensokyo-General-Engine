@@ -41,6 +41,24 @@ extern class ABIRenderer {
     @:native("abiRendererIsInitialized")
     static function isInitialized(renderer:cpp.UInt64):Bool;
 
+    // ------------------------------------------------------------ Device Lost 恢复
+
+    /** 检测设备状态：设备丢失时返回移除原因（负 HRESULT），正常返回 0。 */
+    @:native("abiRendererCheckDeviceStatus")
+    static function rendererCheckDeviceStatus(renderer:cpp.UInt64):Int;
+
+    /** 完整恢复：释放旧资源 -> Device::Recreate -> Render2D::Init（含 Swapchain），返回 HRESULT。 */
+    @:native("abiRendererRecoverDeviceLost")
+    static function rendererRecoverDeviceLost(renderer:cpp.UInt64):Int;
+
+    /** 设备代次：每次成功初始化/恢复后自增。 */
+    @:native("abiRendererGetDeviceGeneration")
+    static function rendererGetDeviceGeneration(renderer:cpp.UInt64):Int;
+
+    /** 最近一次完整恢复的结果（HRESULT，0 表示成功）。 */
+    @:native("abiRendererGetLastRecoverResult")
+    static function rendererGetLastRecoverResult(renderer:cpp.UInt64):Int;
+
     /** 借用句柄：Renderer 内部的 Device 成员。 */
     @:native("abiRendererGetDeviceManager")
     static function getDeviceManager(renderer:cpp.UInt64):cpp.UInt64;
@@ -101,6 +119,10 @@ extern class ABIRenderer {
 
     @:native("abiRenderIsInFrame")
     static function isInFrame(renderer:cpp.UInt64):Bool;
+
+    /** 当前资源所属设备代次（与纹理缓存条目记录的代次一致）。 */
+    @:native("abiRenderGetResourceGeneration")
+    static function getResourceGeneration(renderer:cpp.UInt64):Int;
 
     /** D3D11 timestamp query 是否可用。 */
     @:native("abiRenderHasGpuTimer")
@@ -210,7 +232,7 @@ extern class ABIRenderer {
     @:native("abiRender2DSetSpriteCameraScroll")
     static function setSpriteCameraScroll(renderer:cpp.UInt64, x:cpp.Float32, y:cpp.Float32):Void;
 
-    /** GPU 批次实例容量；超过时自动扩容。0 恢复默认值。 */
+    /** GPU 批次实例环形缓冲容量（元素数）；单次批次超过容量才自动扩容。0 恢复默认值。 */
     @:native("abiRender2DSetSpriteInstanceCapacity")
     static function setSpriteInstanceCapacity(renderer:cpp.UInt64, capacity:cpp.UInt64):Int;
 
@@ -226,6 +248,81 @@ extern class ABIRenderer {
 
     @:native("abiRender2DClearSpriteCache")
     static function clearSpriteCache(renderer:cpp.UInt64):Void;
+
+    /** 只清理 D2D 精灵位图缓存，保留 GPU 纹理缓存。 */
+    @:native("abiRender2DClearD2DSpriteCache")
+    static function clearD2DSpriteCache(renderer:cpp.UInt64):Void;
+
+    /** 只清理 GPU 精灵纹理缓存，保留 D2D 位图缓存。 */
+    @:native("abiRender2DClearGpuSpriteCache")
+    static function clearGpuSpriteCache(renderer:cpp.UInt64):Void;
+
+    /** 按 BitmapData storageID 释放对应精灵缓存（D2D + GPU）；返回是否释放了条目。 */
+    @:native("abiRender2DReleaseSpriteTexture")
+    static function releaseSpriteTexture(renderer:cpp.UInt64, storageID:cpp.UInt64):Bool;
+
+    @:native("abiRender2DGetSpriteTextureCount")
+    static function getSpriteTextureCount(renderer:cpp.UInt64):cpp.UInt64;
+
+    @:native("abiRender2DGetGpuSpriteTextureCount")
+    static function getGpuSpriteTextureCount(renderer:cpp.UInt64):cpp.UInt64;
+
+    /** GPU 资源生命周期快照；`result >= 0` 表示有效。 */
+    @:native("abiRender2DGetGpuResourceStats")
+    static function getGpuResourceStats(renderer:cpp.UInt64):ABIGpuResourceStats;
+
+    /** 管线状态缓存统计；`result >= 0` 表示有效。 */
+    @:native("abiRender2DGetPipelineStateCacheStats")
+    static function getPipelineStateCacheStats(renderer:cpp.UInt64):ABIPipelineStateCacheStats;
+
+    /** 动态实例环形缓冲统计；`result >= 0` 表示有效。 */
+    @:native("abiRender2DGetSpriteInstanceRingStats")
+    static function getSpriteInstanceRingStats(renderer:cpp.UInt64):ABIDynamicInstanceRingBufferStats;
+
+    /** 精灵屏幕空间剔除开关（默认开启）。 */
+    @:native("abiRender2DSetSpriteCullingEnabled")
+    static function setSpriteCullingEnabled(renderer:cpp.UInt64, enabled:Bool):Void;
+
+    @:native("abiRender2DIsSpriteCullingEnabled")
+    static function isSpriteCullingEnabled(renderer:cpp.UInt64):Bool;
+
+    /** 剔除边缘余量（屏幕像素，默认 0；负值按 0）。 */
+    @:native("abiRender2DSetSpriteCullingMargin")
+    static function setSpriteCullingMargin(renderer:cpp.UInt64, margin:cpp.Float32):Void;
+
+    @:native("abiRender2DGetSpriteCullingMargin")
+    static function getSpriteCullingMargin(renderer:cpp.UInt64):cpp.Float32;
+
+    /** 自定义剔除区域（屏幕像素）；无效矩形自动清除并回退到完整渲染目标。 */
+    @:native("abiRender2DSetSpriteCullingRect")
+    static function setSpriteCullingRect(renderer:cpp.UInt64, left:cpp.Float32, top:cpp.Float32,
+        right:cpp.Float32, bottom:cpp.Float32):Void;
+
+    @:native("abiRender2DClearSpriteCullingRect")
+    static function clearSpriteCullingRect(renderer:cpp.UInt64):Void;
+
+    @:native("abiRender2DHasSpriteCullingRect")
+    static function hasSpriteCullingRect(renderer:cpp.UInt64):Bool;
+
+    /** 本帧剔除统计；`result >= 0` 表示有效。 */
+    @:native("abiRender2DGetSpriteCullingStats")
+    static function getSpriteCullingStats(renderer:cpp.UInt64):ABISpriteCullingStats;
+
+    /** GPU 上传统计（本帧 + 累计）；`result >= 0` 表示有效。 */
+    @:native("abiRender2DGetGpuUploadStats")
+    static function getGpuUploadStats(renderer:cpp.UInt64):ABIGpuUploadStats;
+
+    /** 清零 GPU 上传统计（含累计值、峰值与帧计数）。 */
+    @:native("abiRender2DResetGpuUploadStats")
+    static function resetGpuUploadStats(renderer:cpp.UInt64):Void;
+
+    /** CPU/GPU 帧耗时统计（毫秒）；`result >= 0` 表示有效。 */
+    @:native("abiRenderGetFrameTimeStats")
+    static function getFrameTimeStats(renderer:cpp.UInt64):ABIFrameTimeStats;
+
+    /** 清零 CPU/GPU 帧耗时统计（累计、峰值与窗口样本）。 */
+    @:native("abiRenderResetFrameTimeStats")
+    static function resetFrameTimeStats(renderer:cpp.UInt64):Void;
 
         @:native("abiRender2DSetSpriteCacheBudget")
         static function setSpriteCacheBudget(renderer:cpp.UInt64, bytes:cpp.UInt64):Void;
@@ -323,7 +420,7 @@ extern class ABIRenderer {
     @:native("abiRender2DResetTransform")
     static function resetTransform(renderer:cpp.UInt64):Void;
 
-    /** 借用 Camera2D 句柄；传 0 等同于 resetCamera。 */
+    /** 借用 Camera2D 句柄；传 0 等同于 resetCamera，非 0 无效句柄返回错误码。 */
     @:native("abiRender2DSetCamera")
     static function setCamera(renderer:cpp.UInt64, camera:cpp.UInt64):Int;
 
@@ -357,6 +454,18 @@ extern class ABIRenderer {
     @:native("abiDeviceCheckStatus")
     static function deviceCheckStatus(device:cpp.UInt64):Bool;
 
+    /** 外部观察到设备丢失时上报；返回实际记录的原因（HRESULT）。 */
+    @:native("abiDeviceMarkLost")
+    static function deviceMarkLost(device:cpp.UInt64, reason:Int):Int;
+
+    /** 设备代次：每次成功初始化 / 重建设备后自增。 */
+    @:native("abiDeviceGetGeneration")
+    static function deviceGetGeneration(device:cpp.UInt64):Int;
+
+    /** 最近一次重建设备的结果（HRESULT）。 */
+    @:native("abiDeviceGetLastRecreateResult")
+    static function deviceGetLastRecreateResult(device:cpp.UInt64):Int;
+
     @:native("abiDeviceShutdown")
     static function deviceShutdown(device:cpp.UInt64):Void;
 
@@ -385,6 +494,18 @@ extern class ABIRenderer {
     @:native("abiSwapchainPostResize")
     static function swapchainPostResize(swapchain:cpp.UInt64, width:Int, height:Int):Int;
 
+    /** 从 Resize 失败（Lost）恢复，或重试尚未成功应用的目标尺寸。 */
+    @:native("abiSwapchainRecover")
+    static function swapchainRecover(swapchain:cpp.UInt64):Int;
+
+    /** 是否存在尚未成功应用的目标尺寸（Resize 失败后回滚时会保留）。 */
+    @:native("abiSwapchainHasPendingResize")
+    static function swapchainHasPendingResize(swapchain:cpp.UInt64):Bool;
+
+    /** 最近一次 Resize / 恢复的结果（HRESULT，非负为成功）。 */
+    @:native("abiSwapchainGetLastResizeResult")
+    static function swapchainGetLastResizeResult(swapchain:cpp.UInt64):Int;
+
     @:native("abiSwapchainRelease")
     static function swapchainRelease(swapchain:cpp.UInt64):Void;
 
@@ -408,4 +529,309 @@ enum abstract ABISwapChainState(Int) {
     var Lost = 2;
     var Released = 3;
     var Resizing = 4;
+}
+
+/**
+ * GPU 资源生命周期快照，布局与 C++ `ABIGpuResourceStats` 一致。
+ *
+ * `result` 为查询结果 HRESULT（>= 0 表示有效）；失败时其余字段为 0。
+ */
+@:include("abi/graphic/ABIRenderer.h")
+@:native("ABIGpuResourceStats")
+@:structAccess
+extern class ABIGpuResourceStats {
+    /** HRESULT，>= 0 表示有效。 */
+    public var result:cpp.Int32;
+
+    /** 资源所属的设备代次。 */
+    public var deviceGeneration:cpp.UInt32;
+
+    /** 受管 GPU 资源总数（纹理 + 视图 + 缓冲 + 管线状态 + 查询 + 交换链）。 */
+    public var liveResources:cpp.UInt32;
+
+    /** 纹理类资源：后台缓冲、深度缓冲、D2D 目标位图、D2D/GPU 精灵纹理缓存条目。 */
+    public var liveTextures:cpp.UInt32;
+
+    /** 视图类资源：RTV、DSV、GPU 精灵 SRV。 */
+    public var liveViews:cpp.UInt32;
+
+    /** GPU 缓冲：精灵批处理实例缓冲。 */
+    public var liveBuffers:cpp.UInt32;
+
+    /** 管线/着色器/采样器/混合/光栅/深度状态。 */
+    public var livePipelineStates:cpp.UInt32;
+
+    /** GPU 计时查询对象（disjoint + start + end）。 */
+    public var liveQueries:cpp.UInt32;
+
+    /** DXGI 交换链对象。 */
+    public var liveSwapchains:cpp.UInt32;
+
+    /** TextLayout LRU 条目数（非 GPU 资源，不计入 `liveResources`）。 */
+    public var liveTextLayouts:cpp.UInt32;
+
+    /** D2D + GPU 精灵纹理缓存的估算纹理字节数。 */
+    public var cachedTextureBytes:cpp.UInt64;
+
+    /** 精灵实例缓冲分配的字节数。 */
+    public var bufferBytes:cpp.UInt64;
+}
+
+/**
+ * PipelineStateCache 统计快照，布局与 C++ `ABIPipelineStateCacheStats` 一致。
+ *
+ * `result` 为查询结果 HRESULT（>= 0 表示有效）；失败时其余字段为 0。
+ */
+@:include("abi/graphic/ABIRenderer.h")
+@:native("ABIPipelineStateCacheStats")
+@:structAccess
+extern class ABIPipelineStateCacheStats {
+    /** HRESULT，>= 0 表示有效。 */
+    public var result:cpp.Int32;
+
+    /** 缓存绑定设备时记录的设备代次。 */
+    public var deviceGeneration:cpp.UInt32;
+
+    public var blendStates:cpp.UInt32;
+    public var depthStencilStates:cpp.UInt32;
+    public var rasterizerStates:cpp.UInt32;
+    public var samplerStates:cpp.UInt32;
+    public var inputLayouts:cpp.UInt32;
+
+    /** 以上五类状态对象总数。 */
+    public var liveStates:cpp.UInt32;
+
+    public var hits:cpp.UInt64;
+    public var misses:cpp.UInt64;
+}
+
+/**
+ * 动态实例环形缓冲统计快照，布局与 C++ `ABIDynamicInstanceRingBufferStats` 一致。
+ *
+ * `result` 为查询结果 HRESULT（>= 0 表示有效）；失败时其余字段为 0。
+ */
+@:include("abi/graphic/ABIRenderer.h")
+@:native("ABIDynamicInstanceRingBufferStats")
+@:structAccess
+extern class ABIDynamicInstanceRingBufferStats {
+    /** HRESULT，>= 0 表示有效。 */
+    public var result:cpp.Int32;
+
+    /** 当前缓冲容量（元素数）。 */
+    public var capacityElements:cpp.UInt64;
+
+    /** 当前缓冲字节数。 */
+    public var capacityBytes:cpp.UInt64;
+
+    /** 下一次写入的起始元素下标。 */
+    public var cursor:cpp.UInt64;
+
+    /** 本帧累计写入元素数。 */
+    public var frameElements:cpp.UInt64;
+
+    /** 本帧游标到达过的最大元素下标。 */
+    public var frameHighWater:cpp.UInt64;
+
+    /** 本帧因回卷跳过的尾部元素数。 */
+    public var frameWastedElements:cpp.UInt64;
+
+    /** 自初始化以来累计写入元素数。 */
+    public var totalElements:cpp.UInt64;
+
+    /** 自初始化以来因回卷累计跳过的元素数。 */
+    public var totalWastedElements:cpp.UInt64;
+
+    /** BeginFrame 次数。 */
+    public var frameCount:cpp.UInt64;
+
+    /** 成功 Write 次数。 */
+    public var writeCount:cpp.UInt64;
+
+    /** 尾部空间不足触发回卷的次数。 */
+    public var wrapCount:cpp.UInt64;
+
+    /** 因单次写入超出容量而自动扩容的次数。 */
+    public var growCount:cpp.UInt64;
+
+    /** WRITE_DISCARD Map 次数。 */
+    public var discardMapCount:cpp.UInt64;
+
+    /** WRITE_NO_OVERWRITE Map 次数。 */
+    public var noOverwriteMapCount:cpp.UInt64;
+
+    /** Write 失败次数。 */
+    public var failedWriteCount:cpp.UInt64;
+}
+
+/**
+ * SpriteCulling 统计快照，布局与 C++ `ABISpriteCullingStats` 一致。
+ *
+ * `result` 为查询结果 HRESULT（>= 0 表示有效）；失败时其余字段为 0。
+ */
+@:include("abi/graphic/ABIRenderer.h")
+@:native("ABISpriteCullingStats")
+@:structAccess
+extern class ABISpriteCullingStats {
+    /** HRESULT，>= 0 表示有效。 */
+    public var result:cpp.Int32;
+
+    /** 进入剔除判定的候选数（= visible + culled）。 */
+    public var candidates:cpp.UInt64;
+
+    /** 判定可见（未剔除）。 */
+    public var visible:cpp.UInt64;
+
+    /** 被剔除的数量。 */
+    public var culled:cpp.UInt64;
+
+    /** 轴对齐快路径（两角变换）次数。 */
+    public var axisAlignedTests:cpp.UInt64;
+
+    /** 旋转 / 错切（四角变换）次数。 */
+    public var rotatedTests:cpp.UInt64;
+
+    /** 未执行剔除测试（禁用 / 视口无效 / 边界非有限）。 */
+    public var skipped:cpp.UInt64;
+}
+
+/**
+ * CPU/GPU 帧耗时统计快照（毫秒），布局与 C++ `ABIFrameTimeStats` 一致。
+ *
+ * `result` 为查询结果 HRESULT（>= 0 表示有效）；失败时其余字段为 0。
+ * CPU 为 BeginFrame 开始到 Present 之前的耗时；GPU 为最近一次完成的 timestamp 样本，
+ * 无有效样本时 lastGpuMs / avgGpuMs / minGpuMs / maxGpuMs 为 -1。
+ * window* / avg / min / max 为最近 windowSize 帧（GPU 按有效样本计）的滑动窗口统计；
+ * peak / total / frameCount / gpuSampleCount 为 Reset 以来的累计值。
+ */
+@:include("abi/graphic/ABIRenderer.h")
+@:native("ABIFrameTimeStats")
+@:structAccess
+extern class ABIFrameTimeStats {
+    /** HRESULT，>= 0 表示有效。 */
+    public var result:cpp.Int32;
+
+    /** 记录的帧数（CPU 样本数）。 */
+    public var frameCount:cpp.UInt64;
+
+    /** 有效 GPU 样本数（累计）。 */
+    public var gpuSampleCount:cpp.UInt64;
+
+    /** 窗口内 CPU 样本数。 */
+    public var windowFrames:cpp.UInt64;
+
+    /** 窗口内有效 GPU 样本数。 */
+    public var gpuWindowFrames:cpp.UInt64;
+
+    /** 窗口容量（帧）。 */
+    public var windowSize:cpp.UInt64;
+
+    /** 最近一帧 CPU 耗时（毫秒）。 */
+    public var lastCpuMs:Float;
+
+    /** 最近一次有效 GPU 耗时（毫秒）；无样本为 -1。 */
+    public var lastGpuMs:Float;
+
+    /** 窗口平均 CPU 耗时（毫秒）。 */
+    public var avgCpuMs:Float;
+
+    /** 窗口平均 GPU 耗时（毫秒）；无样本为 -1。 */
+    public var avgGpuMs:Float;
+
+    /** 窗口最小 CPU 耗时（毫秒）。 */
+    public var minCpuMs:Float;
+
+    /** 窗口最大 CPU 耗时（毫秒）。 */
+    public var maxCpuMs:Float;
+
+    /** 窗口最小 GPU 耗时（毫秒）；无样本为 -1。 */
+    public var minGpuMs:Float;
+
+    /** 窗口最大 GPU 耗时（毫秒）；无样本为 -1。 */
+    public var maxGpuMs:Float;
+
+    /** Reset 以来 CPU 单帧峰值（毫秒）。 */
+    public var peakCpuMs:Float;
+
+    /** Reset 以来 GPU 单帧峰值（毫秒）。 */
+    public var peakGpuMs:Float;
+
+    /** Reset 以来 CPU 累计耗时（毫秒）。 */
+    public var totalCpuMs:Float;
+
+    /** Reset 以来 GPU 累计耗时（毫秒）。 */
+    public var totalGpuMs:Float;
+}
+
+/**
+ * GPU 上传统计快照，布局与 C++ `ABIGpuUploadStats` 一致。
+ *
+ * `result` 为查询结果 HRESULT（>= 0 表示有效）；失败时其余字段为 0。
+ * 字节数为实际 CPU -> GPU 传输量：纹理为 rowPitch * height，缓冲为写入元素数 * 元素大小。
+ */
+@:include("abi/graphic/ABIRenderer.h")
+@:native("ABIGpuUploadStats")
+@:structAccess
+extern class ABIGpuUploadStats {
+    /** HRESULT，>= 0 表示有效。 */
+    public var result:cpp.Int32;
+
+    /** 本帧 D3D11 纹理上传次数（GPU 批处理路径）。 */
+    public var frameTextureUploads:cpp.UInt64;
+
+    /** 本帧 D3D11 纹理上传字节数。 */
+    public var frameTextureUploadBytes:cpp.UInt64;
+
+    /** 本帧 D2D 位图上传次数（单精灵路径）。 */
+    public var frameD2DUploads:cpp.UInt64;
+
+    /** 本帧 D2D 位图上传字节数。 */
+    public var frameD2DUploadBytes:cpp.UInt64;
+
+    /** 本帧 GPU 动态缓冲写入次数（实例环形缓冲）。 */
+    public var frameBufferUploads:cpp.UInt64;
+
+    /** 本帧 GPU 动态缓冲写入字节数。 */
+    public var frameBufferUploadBytes:cpp.UInt64;
+
+    /** 本帧上传总次数（纹理 + D2D + 缓冲）。 */
+    public var frameTotalUploads:cpp.UInt64;
+
+    /** 本帧上传总字节数。 */
+    public var frameTotalUploadBytes:cpp.UInt64;
+
+    /** 本帧上传失败次数（纹理 / 位图创建或缓冲写入失败）。 */
+    public var frameFailedUploads:cpp.UInt64;
+
+    /** 累计 D3D11 纹理上传次数。 */
+    public var totalTextureUploads:cpp.UInt64;
+
+    /** 累计 D3D11 纹理上传字节数。 */
+    public var totalTextureUploadBytes:cpp.UInt64;
+
+    /** 累计 D2D 位图上传次数。 */
+    public var totalD2DUploads:cpp.UInt64;
+
+    /** 累计 D2D 位图上传字节数。 */
+    public var totalD2DUploadBytes:cpp.UInt64;
+
+    /** 累计 GPU 动态缓冲写入次数。 */
+    public var totalBufferUploads:cpp.UInt64;
+
+    /** 累计 GPU 动态缓冲写入字节数。 */
+    public var totalBufferUploadBytes:cpp.UInt64;
+
+    /** 累计上传总次数。 */
+    public var totalUploads:cpp.UInt64;
+
+    /** 累计上传总字节数。 */
+    public var totalUploadBytes:cpp.UInt64;
+
+    /** 累计上传失败次数。 */
+    public var totalFailedUploads:cpp.UInt64;
+
+    /** 单帧总上传字节数峰值。 */
+    public var peakFrameUploadBytes:cpp.UInt64;
+
+    /** BeginFrame 调用次数。 */
+    public var frameCount:cpp.UInt64;
 }

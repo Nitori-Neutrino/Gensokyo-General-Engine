@@ -15,6 +15,119 @@
 // DeviceState 数值：0 Uninitialized, 1 Ready, 2 Lost, 3 Failed
 // SwapChainState 数值：0 Uninitialized, 1 Ready, 2 Lost, 3 Released, 4 Resizing
 
+// GPU 资源生命周期快照，布局与 G2E::GpuResourceStats 对应；
+// result 为查询结果 HRESULT（S_OK 表示有效），失败时其余字段为 0。
+struct ABIGpuResourceStats {
+    std::int32_t  result;
+    std::uint32_t deviceGeneration;
+    std::uint32_t liveResources;
+    std::uint32_t liveTextures;
+    std::uint32_t liveViews;
+    std::uint32_t liveBuffers;
+    std::uint32_t livePipelineStates;
+    std::uint32_t liveQueries;
+    std::uint32_t liveSwapchains;
+    std::uint32_t liveTextLayouts;
+    std::uint64_t cachedTextureBytes;
+    std::uint64_t bufferBytes;
+};
+
+// PipelineStateCache 统计快照；result 为查询结果 HRESULT（S_OK 表示有效）。
+struct ABIPipelineStateCacheStats {
+    std::int32_t  result;
+    std::uint32_t deviceGeneration;
+    std::uint32_t blendStates;
+    std::uint32_t depthStencilStates;
+    std::uint32_t rasterizerStates;
+    std::uint32_t samplerStates;
+    std::uint32_t inputLayouts;
+    std::uint32_t liveStates;
+    std::uint64_t hits;
+    std::uint64_t misses;
+};
+
+// 动态实例环形缓冲统计快照；result 为查询结果 HRESULT（S_OK 表示有效）。
+struct ABIDynamicInstanceRingBufferStats {
+    std::int32_t  result;
+    std::uint64_t capacityElements;
+    std::uint64_t capacityBytes;
+    std::uint64_t cursor;
+    std::uint64_t frameElements;
+    std::uint64_t frameHighWater;
+    std::uint64_t frameWastedElements;
+    std::uint64_t totalElements;
+    std::uint64_t totalWastedElements;
+    std::uint64_t frameCount;
+    std::uint64_t writeCount;
+    std::uint64_t wrapCount;
+    std::uint64_t growCount;
+    std::uint64_t discardMapCount;
+    std::uint64_t noOverwriteMapCount;
+    std::uint64_t failedWriteCount;
+};
+
+// SpriteCulling 统计快照；result 为查询结果 HRESULT（S_OK 表示有效）。
+struct ABISpriteCullingStats {
+    std::int32_t  result;
+    std::uint64_t candidates;
+    std::uint64_t visible;
+    std::uint64_t culled;
+    std::uint64_t axisAlignedTests;
+    std::uint64_t rotatedTests;
+    std::uint64_t skipped;
+};
+
+// GPU 上传统计快照（D3D 纹理 / D2D 位图 / 实例缓冲）；
+// result 为查询结果 HRESULT（S_OK 表示有效），失败时其余字段为 0。
+struct ABIGpuUploadStats {
+    std::int32_t  result;
+    std::uint64_t frameTextureUploads;
+    std::uint64_t frameTextureUploadBytes;
+    std::uint64_t frameD2DUploads;
+    std::uint64_t frameD2DUploadBytes;
+    std::uint64_t frameBufferUploads;
+    std::uint64_t frameBufferUploadBytes;
+    std::uint64_t frameTotalUploads;
+    std::uint64_t frameTotalUploadBytes;
+    std::uint64_t frameFailedUploads;
+    std::uint64_t totalTextureUploads;
+    std::uint64_t totalTextureUploadBytes;
+    std::uint64_t totalD2DUploads;
+    std::uint64_t totalD2DUploadBytes;
+    std::uint64_t totalBufferUploads;
+    std::uint64_t totalBufferUploadBytes;
+    std::uint64_t totalUploads;
+    std::uint64_t totalUploadBytes;
+    std::uint64_t totalFailedUploads;
+    std::uint64_t peakFrameUploadBytes;
+    std::uint64_t frameCount;
+};
+
+// CPU/GPU 帧耗时统计快照（毫秒）；
+// CPU 为 BeginFrame 开始到 Present 之前的耗时，GPU 为最近一次完成的 timestamp 样本。
+// result 为查询结果 HRESULT（S_OK 表示有效），失败时其余字段为 0；
+// 无有效 GPU 样本时 lastGpuMs / avgGpuMs / minGpuMs / maxGpuMs 为 -1。
+struct ABIFrameTimeStats {
+    std::int32_t  result;
+    std::uint64_t frameCount;
+    std::uint64_t gpuSampleCount;
+    std::uint64_t windowFrames;
+    std::uint64_t gpuWindowFrames;
+    std::uint64_t windowSize;
+    double lastCpuMs;
+    double lastGpuMs;
+    double avgCpuMs;
+    double avgGpuMs;
+    double minCpuMs;
+    double maxCpuMs;
+    double minGpuMs;
+    double maxGpuMs;
+    double peakCpuMs;
+    double peakGpuMs;
+    double totalCpuMs;
+    double totalGpuMs;
+};
+
 extern "C" {
 // ---------------------------------------------------------------- Renderer
 GENSOKYO_ABI_EXPORT ABIHandle    abiRendererCreate() noexcept;
@@ -26,8 +139,20 @@ GENSOKYO_ABI_EXPORT std::int32_t abiRendererInit(ABIHandle renderer, ABIWin32Han
 // driverType 使用 D3D_DRIVER_TYPE 数值，deviceFlags 使用 D3D11_CREATE_DEVICE_* 位掩码。
 GENSOKYO_ABI_EXPORT std::int32_t abiRendererInitEx(ABIHandle renderer, ABIWin32Handle hwnd,
                                                    std::int32_t driverType, std::uint32_t deviceFlags) noexcept;
+// 释放渲染资源但保留对象；借用句柄也可调用（借用规则只禁止 abiRendererDestroy）。
 GENSOKYO_ABI_EXPORT void         abiRendererRelease(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT std::uint8_t abiRendererIsInitialized(ABIHandle renderer) noexcept;
+
+// ---------------------------------------------------------------- Device Lost 恢复
+// 检测设备状态：设备丢失时返回移除原因（负 HRESULT），正常返回 S_OK。
+GENSOKYO_ABI_EXPORT std::int32_t abiRendererCheckDeviceStatus(ABIHandle renderer) noexcept;
+// 完整恢复：释放旧设备相关资源 -> Device::Recreate -> Render2D::Init（含 Swapchain）。
+// 幂等；失败时保持可重试状态。正常帧循环中 abiRenderBeginFrame 会自动调用。
+GENSOKYO_ABI_EXPORT std::int32_t abiRendererRecoverDeviceLost(ABIHandle renderer) noexcept;
+// 设备代次：每次成功初始化 / 完整恢复后自增，外部 D2D 资源缓存据此失效。
+GENSOKYO_ABI_EXPORT std::int32_t abiRendererGetDeviceGeneration(ABIHandle renderer) noexcept;
+// 最近一次完整恢复的结果（S_OK 表示成功）。
+GENSOKYO_ABI_EXPORT std::int32_t abiRendererGetLastRecoverResult(ABIHandle renderer) noexcept;
 
 // 借用句柄，指向 Renderer 内部的 Device 成员。
 GENSOKYO_ABI_EXPORT ABIHandle abiRendererGetDeviceManager(ABIHandle renderer) noexcept;
@@ -61,6 +186,8 @@ GENSOKYO_ABI_EXPORT std::int32_t abiRenderGetWidth(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT std::int32_t abiRenderGetHeight(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT std::uint8_t  abiRenderIsReady(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT std::uint8_t  abiRenderIsInFrame(ABIHandle renderer) noexcept;
+// 当前资源所属的设备代次（与 Renderer 初始化 / 恢复时写入纹理缓存的代次一致）。
+GENSOKYO_ABI_EXPORT std::uint32_t abiRenderGetResourceGeneration(ABIHandle renderer) noexcept;
 
 // GPU 帧时间（D3D11 timestamp query）：驱动不支持时 Has 返回 0；
 // Get 返回最近一帧已完成的 GPU 时间（毫秒），尚无结果时返回 -1。
@@ -129,7 +256,8 @@ GENSOKYO_ABI_EXPORT void         abiRender2DSetSpriteFilter(ABIHandle renderer, 
 GENSOKYO_ABI_EXPORT std::int32_t abiRender2DGetSpriteFilter(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT void         abiRender2DSetSpriteCameraScroll(ABIHandle renderer, float x, float y) noexcept;
 
-// GPU 批次实例容量：超过时渲染器会自动扩容；也可通过本接口预设，避免运行中重建缓冲。
+// GPU 批次实例环形缓冲容量：帧内尾部空间不足时回卷复用，单次批次超过容量才自动扩容；
+// 也可通过本接口预设，避免运行中重建缓冲。
 GENSOKYO_ABI_EXPORT std::int32_t  abiRender2DSetSpriteInstanceCapacity(ABIHandle renderer,
                                                                        std::uint64_t capacity) noexcept;
 GENSOKYO_ABI_EXPORT std::uint64_t abiRender2DGetSpriteInstanceCapacity(ABIHandle renderer) noexcept;
@@ -138,6 +266,38 @@ GENSOKYO_ABI_EXPORT std::uint64_t abiRender2DGetSpriteInstanceCapacity(ABIHandle
 GENSOKYO_ABI_EXPORT void         abiRenderSetGpuTimerEnabled(ABIHandle renderer, std::uint8_t enabled) noexcept;
 GENSOKYO_ABI_EXPORT std::uint8_t abiRenderIsGpuTimerEnabled(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT void         abiRender2DClearSpriteCache(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT void         abiRender2DClearD2DSpriteCache(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT void         abiRender2DClearGpuSpriteCache(ABIHandle renderer) noexcept;
+// 按 BitmapData storageID 释放对应精灵缓存（D2D + GPU）；返回是否释放了条目。
+GENSOKYO_ABI_EXPORT std::uint8_t abiRender2DReleaseSpriteTexture(ABIHandle renderer,
+                                                                 std::uint64_t storageID) noexcept;
+GENSOKYO_ABI_EXPORT std::uint64_t abiRender2DGetSpriteTextureCount(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT std::uint64_t abiRender2DGetGpuSpriteTextureCount(ABIHandle renderer) noexcept;
+// GPU 资源生命周期快照（纹理、视图、缓冲、管线状态、查询、交换链与 TextLayout LRU）。
+GENSOKYO_ABI_EXPORT ABIGpuResourceStats abiRender2DGetGpuResourceStats(ABIHandle renderer) noexcept;
+// 管线状态缓存（Blend / DepthStencil / Rasterizer / Sampler / InputLayout）统计。
+GENSOKYO_ABI_EXPORT ABIPipelineStateCacheStats abiRender2DGetPipelineStateCacheStats(ABIHandle renderer) noexcept;
+// 动态实例环形缓冲（容量 / 游标 / 回卷 / 扩容 / Map 次数）统计。
+GENSOKYO_ABI_EXPORT ABIDynamicInstanceRingBufferStats abiRender2DGetSpriteInstanceRingStats(ABIHandle renderer) noexcept;
+
+// 精灵屏幕空间剔除：开关（默认开启）、边缘余量（屏幕像素，负值按 0）与可选自定义剔除区域。
+// 自定义矩形无效（right <= left / bottom <= top / 含非有限值）时自动清除并回退到完整渲染目标。
+GENSOKYO_ABI_EXPORT void         abiRender2DSetSpriteCullingEnabled(ABIHandle renderer, std::uint8_t enabled) noexcept;
+GENSOKYO_ABI_EXPORT std::uint8_t abiRender2DIsSpriteCullingEnabled(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT void         abiRender2DSetSpriteCullingMargin(ABIHandle renderer, float margin) noexcept;
+GENSOKYO_ABI_EXPORT float        abiRender2DGetSpriteCullingMargin(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT void         abiRender2DSetSpriteCullingRect(ABIHandle renderer, float left, float top,
+                                                                 float right, float bottom) noexcept;
+GENSOKYO_ABI_EXPORT void         abiRender2DClearSpriteCullingRect(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT std::uint8_t abiRender2DHasSpriteCullingRect(ABIHandle renderer) noexcept;
+// 本帧剔除统计（候选 / 可见 / 剔除 / 轴对齐与旋转测试 / 跳过）。
+GENSOKYO_ABI_EXPORT ABISpriteCullingStats abiRender2DGetSpriteCullingStats(ABIHandle renderer) noexcept;
+// GPU 上传统计（本帧 + 累计）；Reset 清零本帧与累计值（含峰值与帧计数）。
+GENSOKYO_ABI_EXPORT ABIGpuUploadStats abiRender2DGetGpuUploadStats(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT void abiRender2DResetGpuUploadStats(ABIHandle renderer) noexcept;
+// CPU/GPU 帧耗时统计（毫秒）；Reset 清零累计、峰值与窗口样本。
+GENSOKYO_ABI_EXPORT ABIFrameTimeStats abiRenderGetFrameTimeStats(ABIHandle renderer) noexcept;
+GENSOKYO_ABI_EXPORT void abiRenderResetFrameTimeStats(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT void         abiRender2DSetSpriteCacheBudget(ABIHandle renderer, std::uint64_t bytes) noexcept;
 GENSOKYO_ABI_EXPORT std::uint64_t abiRender2DGetSpriteCacheBytes(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT std::uint64_t abiRender2DGetSpriteDrawCount(ABIHandle renderer) noexcept;
@@ -189,7 +349,8 @@ GENSOKYO_ABI_EXPORT void abiRender2DSetTransform(ABIHandle renderer, float m11, 
                                                  float m22, float dx, float dy) noexcept;
 GENSOKYO_ABI_EXPORT void abiRender2DResetTransform(ABIHandle renderer) noexcept;
 
-// 借用 Camera2D 句柄；传入 ABI_HANDLE_INVALID 等同于 ResetCamera。
+// 借用 Camera2D 句柄；传入 ABI_HANDLE_INVALID 等同于 ResetCamera；非 0 但无效/类型不符的
+// 相机句柄返回负 ABIErrorCode。
 GENSOKYO_ABI_EXPORT std::int32_t abiRender2DSetCamera(ABIHandle renderer, ABIHandle camera) noexcept;
 GENSOKYO_ABI_EXPORT void         abiRender2DResetCamera(ABIHandle renderer) noexcept;
 GENSOKYO_ABI_EXPORT std::uint8_t abiRender2DIsDrawing(ABIHandle renderer) noexcept;
@@ -201,6 +362,11 @@ GENSOKYO_ABI_EXPORT std::uint8_t abiDeviceIsReady(ABIHandle device) noexcept;
 GENSOKYO_ABI_EXPORT std::int32_t abiDeviceGetFeatureLevel(ABIHandle device) noexcept;
 GENSOKYO_ABI_EXPORT std::int32_t abiDeviceGetRemovedReason(ABIHandle device) noexcept;
 GENSOKYO_ABI_EXPORT std::uint8_t abiDeviceCheckStatus(ABIHandle device) noexcept;
+// 外部代码（或测试）观察到设备丢失时上报；返回实际记录的原因。
+GENSOKYO_ABI_EXPORT std::int32_t abiDeviceMarkLost(ABIHandle device, std::int32_t reason) noexcept;
+// 设备代次 / 最近一次重建设备的结果。
+GENSOKYO_ABI_EXPORT std::int32_t abiDeviceGetGeneration(ABIHandle device) noexcept;
+GENSOKYO_ABI_EXPORT std::int32_t abiDeviceGetLastRecreateResult(ABIHandle device) noexcept;
 GENSOKYO_ABI_EXPORT void         abiDeviceShutdown(ABIHandle device) noexcept;
 // 显卡描述（UTF-8），线程局部缓冲，调用后须立即复制。
 GENSOKYO_ABI_EXPORT const char*  abiDeviceGetAdapterDescription(ABIHandle device) noexcept;
@@ -215,6 +381,12 @@ GENSOKYO_ABI_EXPORT std::int32_t  abiSwapchainResize(ABIHandle swapchain, std::u
                                                      std::uint32_t height) noexcept;
 GENSOKYO_ABI_EXPORT std::int32_t  abiSwapchainPostResize(ABIHandle swapchain, std::uint32_t width,
                                                          std::uint32_t height) noexcept;
+// 从 Resize 失败（Lost）恢复，或重试尚未成功应用的目标尺寸。
+GENSOKYO_ABI_EXPORT std::int32_t  abiSwapchainRecover(ABIHandle swapchain) noexcept;
+// 是否存在尚未成功应用的目标尺寸（Resize 失败后回滚时会保留）。
+GENSOKYO_ABI_EXPORT std::uint8_t abiSwapchainHasPendingResize(ABIHandle swapchain) noexcept;
+// 最近一次 Resize / 恢复的结果（S_OK 表示目标尺寸已应用）。
+GENSOKYO_ABI_EXPORT std::int32_t abiSwapchainGetLastResizeResult(ABIHandle swapchain) noexcept;
 GENSOKYO_ABI_EXPORT void          abiSwapchainRelease(ABIHandle swapchain) noexcept;
 // 借用 COM 指针：当前后台缓冲纹理。
 GENSOKYO_ABI_EXPORT ABIWin32Handle abiSwapchainGetBackBuffer(ABIHandle swapchain) noexcept;

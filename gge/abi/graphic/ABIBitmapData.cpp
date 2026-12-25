@@ -19,11 +19,11 @@ using G2E::PngBitmap;
 using G2E::RGB565;
 
 BitmapData* bitmapOf(ABIHandle handle) noexcept {
-    return abi::toPointer<BitmapData>(handle);
+    return abi::toPointer<BitmapData>(handle, abi::HandleKind::BitmapData);
 }
 
 PngBitmap* pngOf(ABIHandle handle) noexcept {
-    return abi::toPointer<PngBitmap>(handle);
+    return abi::toPointer<PngBitmap>(handle, abi::HandleKind::PngBitmap);
 }
 
 BitmapAlphaMode alphaModeOf(std::uint8_t mode) noexcept {
@@ -33,7 +33,8 @@ BitmapAlphaMode alphaModeOf(std::uint8_t mode) noexcept {
 }
 
 std::uint8_t toByte(float value) noexcept {
-    if(value <= 0.0f) return 0;
+    // NaN 或非正数都输出 0；不能直接做 float->整型转换（NaN 为未定义行为）。
+    if(!(value > 0.0f)) return 0;
     if(value >= 1.0f) return 255;
     return static_cast<std::uint8_t>(value * 255.0f + 0.5f);
 }
@@ -91,27 +92,28 @@ extern "C" {
 ABIHandle abiBitmapDataCreate(std::uint32_t width, std::uint32_t height, std::uint8_t alphaMode) noexcept {
     return abi::guard([width, height, alphaMode]() -> ABIHandle {
         auto result = BitmapData::create(width, height, alphaModeOf(alphaMode));
-        if(!result.has_value()) return ABI_HANDLE_INVALID;
-        return abi::toHandle(new BitmapData(std::move(*result)));
+        if(!result.has_value()) { abi::setLastError(ABI_ERROR_INVALID_ARGUMENT); return ABI_HANDLE_INVALID; }
+        return abi::toHandle(new BitmapData(std::move(*result)), abi::HandleKind::BitmapData);
     }, ABI_HANDLE_INVALID);
 }
 
 ABIHandle abiBitmapDataCreateWithPixels(std::uint32_t width, std::uint32_t height, std::uint64_t rowPitch,
                                        const std::uint8_t* pixels, std::uint64_t size,
                                        std::uint8_t alphaMode) noexcept {
-    if(pixels == nullptr || size == 0) return ABI_HANDLE_INVALID;
+    if(pixels == nullptr) return abi::fail(ABI_ERROR_NULL_POINTER);
+    if(size == 0) return abi::fail(ABI_ERROR_INVALID_ARGUMENT);
 
     return abi::guard([width, height, rowPitch, pixels, size, alphaMode]() -> ABIHandle {
         std::vector<std::uint8_t> data(pixels, pixels + size);
         auto result = BitmapData::create(width, height, static_cast<std::size_t>(rowPitch), std::move(data),
                                          alphaModeOf(alphaMode));
-        if(!result.has_value()) return ABI_HANDLE_INVALID;
-        return abi::toHandle(new BitmapData(std::move(*result)));
+        if(!result.has_value()) { abi::setLastError(ABI_ERROR_INVALID_ARGUMENT); return ABI_HANDLE_INVALID; }
+        return abi::toHandle(new BitmapData(std::move(*result)), abi::HandleKind::BitmapData);
     }, ABI_HANDLE_INVALID);
 }
 
 void abiBitmapDataDestroy(ABIHandle bitmap) noexcept {
-    abi::destroyHandle<BitmapData>(bitmap);
+    abi::destroyHandle<BitmapData>(bitmap, abi::HandleKind::BitmapData);
 }
 
 std::uint8_t abiBitmapDataIsValid(ABIHandle bitmap) noexcept {
@@ -305,28 +307,29 @@ std::int32_t abiBitmapDataGetPixel(ABIHandle bitmap, std::int32_t x, std::int32_
 ABIHandle abiPngBitmapLoadFromFile(const char* path) noexcept {
     return abi::guard([path]() -> ABIHandle {
         const std::wstring widePath = abi::toWide(path);
-        if(widePath.empty()) return ABI_HANDLE_INVALID;
+        if(widePath.empty()) { abi::setLastError(ABI_ERROR_INVALID_ARGUMENT); return ABI_HANDLE_INVALID; }
 
         auto result = PngBitmap::LoadFromFile(widePath.c_str());
-        if(!result.has_value()) return ABI_HANDLE_INVALID;
+        if(!result.has_value()) { abi::setLastError(ABI_ERROR_FAILED); return ABI_HANDLE_INVALID; }
 
-        return abi::toHandle(new PngBitmap(std::move(*result)));
+        return abi::toHandle(new PngBitmap(std::move(*result)), abi::HandleKind::PngBitmap);
     }, ABI_HANDLE_INVALID);
 }
 
 ABIHandle abiPngBitmapLoadFromMemory(const std::uint8_t* data, std::uint64_t size) noexcept {
-    if(data == nullptr || size == 0) return ABI_HANDLE_INVALID;
+    if(data == nullptr) return abi::fail(ABI_ERROR_NULL_POINTER);
+    if(size == 0) return abi::fail(ABI_ERROR_INVALID_ARGUMENT);
 
     return abi::guard([data, size]() -> ABIHandle {
         auto result = PngBitmap::LoadFromMemory(data, static_cast<std::size_t>(size));
-        if(!result.has_value()) return ABI_HANDLE_INVALID;
+        if(!result.has_value()) { abi::setLastError(ABI_ERROR_FAILED); return ABI_HANDLE_INVALID; }
 
-        return abi::toHandle(new PngBitmap(std::move(*result)));
+        return abi::toHandle(new PngBitmap(std::move(*result)), abi::HandleKind::PngBitmap);
     }, ABI_HANDLE_INVALID);
 }
 
 void abiPngBitmapDestroy(ABIHandle bitmap) noexcept {
-    abi::destroyHandle<PngBitmap>(bitmap);
+    abi::destroyHandle<PngBitmap>(bitmap, abi::HandleKind::PngBitmap);
 }
 
 std::uint8_t abiPngBitmapIsValid(ABIHandle bitmap) noexcept {
@@ -346,10 +349,11 @@ std::int32_t abiPngBitmapGetHeight(ABIHandle bitmap) noexcept {
 
 ABIHandle abiPngBitmapToBitmapData(ABIHandle bitmap) noexcept {
     const PngBitmap* self = pngOf(bitmap);
-    if(self == nullptr || !self->isValid()) return ABI_HANDLE_INVALID;
+    if(self == nullptr) return ABI_HANDLE_INVALID;
+    if(!self->isValid()) return abi::fail(ABI_ERROR_INVALID_STATE);
 
     return abi::guard([self]() -> ABIHandle {
-        return abi::toHandle(new BitmapData(self->getData()));
+        return abi::toHandle(new BitmapData(self->getData()), abi::HandleKind::BitmapData);
     }, ABI_HANDLE_INVALID);
 }
 

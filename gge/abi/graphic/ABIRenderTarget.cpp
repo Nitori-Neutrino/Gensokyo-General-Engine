@@ -9,11 +9,11 @@ using G2E::Backbuffer;
 using G2E::RenderTargetView;
 
 Backbuffer* backbufferOf(ABIHandle handle) noexcept {
-    return abi::toPointer<Backbuffer>(handle);
+    return abi::toPointer<Backbuffer>(handle, abi::HandleKind::Backbuffer);
 }
 
 RenderTargetView* viewOf(ABIHandle handle) noexcept {
-    return abi::toPointer<RenderTargetView>(handle);
+    return abi::toPointer<RenderTargetView>(handle, abi::HandleKind::RenderTargetView);
 }
 
 IDXGISwapChain* swapChainOf(ABIWin32Handle handle) noexcept {
@@ -44,12 +44,12 @@ extern "C" {
 
 ABIHandle abiBackbufferCreate() noexcept {
     return abi::guard([]() -> ABIHandle {
-        return abi::toHandle(new Backbuffer());
+        return abi::toHandle(new Backbuffer(), abi::HandleKind::Backbuffer);
     }, ABI_HANDLE_INVALID);
 }
 
 void abiBackbufferDestroy(ABIHandle backbuffer) noexcept {
-    abi::destroyHandle<Backbuffer>(backbuffer);
+    abi::destroyHandle<Backbuffer>(backbuffer, abi::HandleKind::Backbuffer);
 }
 
 std::uint8_t abiBackbufferIsValid(ABIHandle backbuffer) noexcept {
@@ -104,12 +104,12 @@ void abiBackbufferReset(ABIHandle backbuffer) noexcept {
 
 ABIHandle abiRenderTargetViewCreate() noexcept {
     return abi::guard([]() -> ABIHandle {
-        return abi::toHandle(new RenderTargetView());
+        return abi::toHandle(new RenderTargetView(), abi::HandleKind::RenderTargetView);
     }, ABI_HANDLE_INVALID);
 }
 
 void abiRenderTargetViewDestroy(ABIHandle view) noexcept {
-    abi::destroyHandle<RenderTargetView>(view);
+    abi::destroyHandle<RenderTargetView>(view, abi::HandleKind::RenderTargetView);
 }
 
 std::uint8_t abiRenderTargetViewIsValid(ABIHandle view) noexcept {

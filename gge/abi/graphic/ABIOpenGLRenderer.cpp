@@ -7,7 +7,7 @@ namespace {
 using G2E::OpenGLRenderer;
 
 OpenGLRenderer* rendererOf(ABIHandle handle) noexcept {
-    return abi::toPointer<OpenGLRenderer>(handle);
+    return abi::toPointer<OpenGLRenderer>(handle, abi::HandleKind::OpenGLRenderer);
 }
 
 HWND windowOf(ABIWin32Handle handle) noexcept {
@@ -23,12 +23,12 @@ extern "C" {
 
 ABIHandle abiOpenGLRendererCreate() noexcept {
     return abi::guard([]() -> ABIHandle {
-        return abi::toHandle(new OpenGLRenderer());
+        return abi::toHandle(new OpenGLRenderer(), abi::HandleKind::OpenGLRenderer);
     }, ABI_HANDLE_INVALID);
 }
 
 void abiOpenGLRendererDestroy(ABIHandle renderer) noexcept {
-    abi::destroyHandle<OpenGLRenderer>(renderer);
+    abi::destroyHandle<OpenGLRenderer>(renderer, abi::HandleKind::OpenGLRenderer);
 }
 
 std::uint8_t abiOpenGLRendererIsValid(ABIHandle renderer) noexcept {

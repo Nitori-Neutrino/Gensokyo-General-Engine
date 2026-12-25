@@ -16,15 +16,15 @@ using G2E::Renderer;
 using G2E::Swapchain;
 
 Renderer* rendererOf(ABIHandle handle) noexcept {
-    return abi::toPointer<Renderer>(handle);
+    return abi::toPointer<Renderer>(handle, abi::HandleKind::Renderer);
 }
 
 Device* deviceOf(ABIHandle handle) noexcept {
-    return abi::toPointer<Device>(handle);
+    return abi::toPointer<Device>(handle, abi::HandleKind::Device);
 }
 
 Swapchain* swapchainOf(ABIHandle handle) noexcept {
-    return abi::toPointer<Swapchain>(handle);
+    return abi::toPointer<Swapchain>(handle, abi::HandleKind::Swapchain);
 }
 
 ID2D1Brush* brushOf(ABIWin32Handle handle) noexcept {
@@ -64,16 +64,20 @@ extern "C" {
 
 ABIHandle abiRendererCreate() noexcept {
     return abi::guard([]() -> ABIHandle {
-        return abi::toHandle(new Renderer());
+        return abi::toHandle(new Renderer(), abi::HandleKind::Renderer);
     }, ABI_HANDLE_INVALID);
 }
 
 void abiRendererDestroy(ABIHandle renderer) noexcept {
     Renderer* self = rendererOf(renderer);
     if(self == nullptr) return;
+    if(abi::isBorrowedPointer(self)) {
+        abi::fail(ABI_ERROR_ACCESS_DENIED);
+        return;
+    }
     abi::invalidatePointer(&self->getDeviceManager());
     abi::invalidatePointer(&self->getSwapchain());
-    abi::destroyHandle<Renderer>(renderer);
+    abi::destroyHandle<Renderer>(renderer, abi::HandleKind::Renderer);
 }
 
 std::uint8_t abiRendererIsValid(ABIHandle renderer) noexcept {
@@ -107,6 +111,7 @@ std::int32_t abiRendererInitEx(ABIHandle renderer, ABIWin32Handle hwnd, std::int
 
 void abiRendererRelease(ABIHandle renderer) noexcept {
     if(Renderer* self = rendererOf(renderer)) {
+        // 资源释放不是销毁对象：窗口借用的 Renderer 也允许 release（Haxe 烟测覆盖）。
         abi::invalidatePointer(&self->getDeviceManager());
         abi::invalidatePointer(&self->getSwapchain());
         self->Release();
@@ -118,10 +123,33 @@ std::uint8_t abiRendererIsInitialized(ABIHandle renderer) noexcept {
     return (self && self->isInitialized()) ? 1 : 0;
 }
 
+std::int32_t abiRendererCheckDeviceStatus(ABIHandle renderer) noexcept {
+    Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return hr(E_HANDLE);
+    return abi::guard([self]() -> std::int32_t { return hr(self->CheckDeviceStatus()); }, hr(E_FAIL));
+}
+
+std::int32_t abiRendererRecoverDeviceLost(ABIHandle renderer) noexcept {
+    Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return hr(E_HANDLE);
+    return abi::guard([self]() -> std::int32_t { return hr(self->RecoverDeviceLost()); }, hr(E_FAIL));
+}
+
+std::int32_t abiRendererGetDeviceGeneration(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return self ? static_cast<std::int32_t>(self->GetDeviceGeneration()) : 0;
+}
+
+std::int32_t abiRendererGetLastRecoverResult(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return hr(E_HANDLE);
+    return hr(self->GetLastRecoverResult());
+}
+
 ABIHandle abiRendererGetDeviceManager(ABIHandle renderer) noexcept {
     Renderer* self = rendererOf(renderer);
     if(self == nullptr) return ABI_HANDLE_INVALID;
-    return abi::borrowHandle(self->getDeviceManager());
+    return abi::borrowHandle(self->getDeviceManager(), abi::HandleKind::Device);
 }
 
 // ---------------------------------------------------------------- Render
@@ -225,6 +253,11 @@ std::uint8_t abiRenderIsInFrame(ABIHandle renderer) noexcept {
     return (self && self->isInFrame()) ? 1 : 0;
 }
 
+std::uint32_t abiRenderGetResourceGeneration(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return self ? self->getResourceGeneration() : 0;
+}
+
 std::uint8_t abiRenderHasGpuTimer(ABIHandle renderer) noexcept {
     const Renderer* self = rendererOf(renderer);
     return (self && self->isGpuTimerAvailable()) ? 1 : 0;
@@ -258,7 +291,7 @@ ABIWin32Handle abiRenderGetDepthStencilView(ABIHandle renderer) noexcept {
 ABIHandle abiRenderGetSwapchain(ABIHandle renderer) noexcept {
     Renderer* self = rendererOf(renderer);
     if(self == nullptr) return ABI_HANDLE_INVALID;
-    return abi::borrowHandle(self->getSwapchain());
+    return abi::borrowHandle(self->getSwapchain(), abi::HandleKind::Swapchain);
 }
 
 // ---------------------------------------------------------------- 文字
@@ -287,7 +320,7 @@ ABIWin32Handle abiRenderCreateTextFormat(ABIHandle renderer, const char* family,
                                                       static_cast<DWRITE_FONT_STYLE>(style),
                                                       static_cast<DWRITE_FONT_STRETCH>(stretch),
                                                       wideLocale.empty() ? L"zh-cn" : wideLocale.c_str());
-        if(FAILED(result)) return ABI_WIN32_HANDLE_NULL;
+        if(FAILED(result)) { abi::setLastError(ABI_ERROR_FAILED); return ABI_WIN32_HANDLE_NULL; }
 
         return ownCom(format);
     }, ABI_WIN32_HANDLE_NULL);
@@ -299,14 +332,14 @@ ABIWin32Handle abiRenderCreateTextLayout(ABIHandle renderer, const char* text, A
     if(self == nullptr) return ABI_WIN32_HANDLE_NULL;
 
     IDWriteTextFormat* textFormat = textFormatOf(format);
-    if(textFormat == nullptr) return ABI_WIN32_HANDLE_NULL;
+    if(textFormat == nullptr) return abi::fail(ABI_ERROR_NULL_POINTER);
 
     return abi::guard([self, text, textFormat, maxWidth, maxHeight]() -> ABIWin32Handle {
         const std::wstring wideText = abi::toWide(text);
 
         IDWriteTextLayout* layout = nullptr;
         const HRESULT result = self->CreateTextLayout(wideText, textFormat, maxWidth, maxHeight, &layout);
-        if(FAILED(result)) return ABI_WIN32_HANDLE_NULL;
+        if(FAILED(result)) { abi::setLastError(ABI_ERROR_FAILED); return ABI_WIN32_HANDLE_NULL; }
 
         return ownCom(layout);
     }, ABI_WIN32_HANDLE_NULL);
@@ -314,8 +347,8 @@ ABIWin32Handle abiRenderCreateTextLayout(ABIHandle renderer, const char* text, A
 
 std::int32_t abiRenderTextFormatSetAlignment(ABIWin32Handle format, std::int32_t alignment) noexcept {
     IDWriteTextFormat* textFormat = textFormatOf(format);
-    if(textFormat == nullptr) return hr(E_HANDLE);
-    if(alignment < 0 || alignment > 3) return hr(E_INVALIDARG);
+    if(textFormat == nullptr) return abi::fail(ABI_ERROR_NULL_POINTER);
+    if(alignment < 0 || alignment > 3) return abi::fail(ABI_ERROR_INVALID_ARGUMENT);
 
     return abi::guard([textFormat, alignment]() -> std::int32_t {
         return hr(textFormat->SetTextAlignment(static_cast<DWRITE_TEXT_ALIGNMENT>(alignment)));
@@ -324,8 +357,8 @@ std::int32_t abiRenderTextFormatSetAlignment(ABIWin32Handle format, std::int32_t
 
 std::int32_t abiRenderTextFormatSetWordWrapping(ABIWin32Handle format, std::int32_t wrapping) noexcept {
     IDWriteTextFormat* textFormat = textFormatOf(format);
-    if(textFormat == nullptr) return hr(E_HANDLE);
-    if(wrapping < 0 || wrapping > 2) return hr(E_INVALIDARG);
+    if(textFormat == nullptr) return abi::fail(ABI_ERROR_NULL_POINTER);
+    if(wrapping < 0 || wrapping > 2) return abi::fail(ABI_ERROR_INVALID_ARGUMENT);
 
     return abi::guard([textFormat, wrapping]() -> std::int32_t {
         return hr(textFormat->SetWordWrapping(static_cast<DWRITE_WORD_WRAPPING>(wrapping)));
@@ -351,7 +384,7 @@ ABIWin32Handle abiRender2DCreateSolidColorBrush(ABIHandle renderer, float r, flo
     return abi::guard([self, r, g, b, a]() -> ABIWin32Handle {
         ID2D1SolidColorBrush* brush = nullptr;
         const HRESULT result = self->CreateSolidColorBrush(D2D1_COLOR_F{r, g, b, a}, &brush);
-        if(FAILED(result)) return ABI_WIN32_HANDLE_NULL;
+        if(FAILED(result)) { abi::setLastError(ABI_ERROR_FAILED); return ABI_WIN32_HANDLE_NULL; }
 
         return ownCom(brush);
     }, ABI_WIN32_HANDLE_NULL);
@@ -410,10 +443,10 @@ void abiRender2DDrawEllipse(ABIHandle renderer, float centerX, float centerY, fl
 
 std::int32_t abiRender2DDrawSprite(ABIHandle renderer, ABIHandle sprite) noexcept {
     Renderer* self = rendererOf(renderer);
-    if(self == nullptr) return hr(E_HANDLE);
+    if(self == nullptr) return abi::lastError();
 
-    const G2E::Sprite* target = abi::toPointer<G2E::Sprite>(sprite);
-    if(target == nullptr) return hr(E_POINTER);
+    const G2E::Sprite* target = abi::toPointer<G2E::Sprite>(sprite, abi::HandleKind::Sprite);
+    if(target == nullptr) return abi::lastError();
 
     return abi::guard([self, target]() -> std::int32_t {
         return hr(self->DrawSprite(*target));
@@ -429,17 +462,114 @@ std::int32_t abiRender2DDrawSprites(ABIHandle renderer, const ABIHandle* sprites
         // 线程内复用缓冲 + 一次加锁解析全部句柄，批量绘制不再逐句柄跨 ABI 加锁、分配。
         thread_local std::vector<const G2E::Sprite*> targets;
         targets.resize(count);
-        if(count != 0) abi::toPointers(sprites, count, targets.data());
+        if(count != 0) abi::toPointers(sprites, count, targets.data(), abi::HandleKind::Sprite);
 
+        // 跳过已失效/无效句柄，单个坏句柄不应让整批精灵丢失绘制。
+        std::size_t valid = 0;
         for(std::uint32_t index = 0; index < count; ++index) {
-            if(targets[index] == nullptr) return hr(E_POINTER);
+            if(targets[index] != nullptr) targets[valid++] = targets[index];
         }
-        return hr(self->DrawSprites(targets.data(), targets.size()));
+        if(valid == 0) return hr(S_OK);
+        return hr(self->DrawSprites(targets.data(), valid));
     }, hr(E_FAIL));
 }
 
 void abiRender2DClearSpriteCache(ABIHandle renderer) noexcept {
     if(Renderer* self = rendererOf(renderer)) self->ClearSpriteCache();
+}
+
+void abiRender2DClearD2DSpriteCache(ABIHandle renderer) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->ClearD2DSpriteCache();
+}
+
+void abiRender2DClearGpuSpriteCache(ABIHandle renderer) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->ClearGpuSpriteCache();
+}
+
+std::uint8_t abiRender2DReleaseSpriteTexture(ABIHandle renderer, std::uint64_t storageID) noexcept {
+    Renderer* self = rendererOf(renderer);
+    return (self && self->ReleaseSpriteTexture(storageID)) ? 1 : 0;
+}
+
+std::uint64_t abiRender2DGetSpriteTextureCount(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return self ? static_cast<std::uint64_t>(self->GetSpriteTextureCount()) : 0;
+}
+
+std::uint64_t abiRender2DGetGpuSpriteTextureCount(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return self ? static_cast<std::uint64_t>(self->GetGpuSpriteTextureCount()) : 0;
+}
+
+ABIGpuResourceStats abiRender2DGetGpuResourceStats(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return ABIGpuResourceStats{hr(E_HANDLE)};
+
+    return abi::guard([self]() -> ABIGpuResourceStats {
+        const G2E::GpuResourceStats stats = self->GetGpuResourceStats();
+        ABIGpuResourceStats result{};
+        result.result             = hr(S_OK);
+        result.deviceGeneration   = stats.deviceGeneration;
+        result.liveResources      = stats.liveResources;
+        result.liveTextures       = stats.liveTextures;
+        result.liveViews          = stats.liveViews;
+        result.liveBuffers        = stats.liveBuffers;
+        result.livePipelineStates = stats.livePipelineStates;
+        result.liveQueries        = stats.liveQueries;
+        result.liveSwapchains     = stats.liveSwapchains;
+        result.liveTextLayouts    = stats.liveTextLayouts;
+        result.cachedTextureBytes = stats.cachedTextureBytes;
+        result.bufferBytes        = stats.bufferBytes;
+        return result;
+    }, ABIGpuResourceStats{hr(E_FAIL)});
+}
+
+ABIPipelineStateCacheStats abiRender2DGetPipelineStateCacheStats(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return ABIPipelineStateCacheStats{hr(E_HANDLE)};
+
+    return abi::guard([self]() -> ABIPipelineStateCacheStats {
+        const G2E::PipelineStateCacheStats stats = self->getPipelineStateCache().GetStats();
+        ABIPipelineStateCacheStats result{};
+        result.result             = hr(S_OK);
+        result.deviceGeneration   = stats.deviceGeneration;
+        result.blendStates        = stats.blendStates;
+        result.depthStencilStates = stats.depthStencilStates;
+        result.rasterizerStates   = stats.rasterizerStates;
+        result.samplerStates      = stats.samplerStates;
+        result.inputLayouts       = stats.inputLayouts;
+        result.liveStates         = stats.liveStates;
+        result.hits               = stats.hits;
+        result.misses             = stats.misses;
+        return result;
+    }, ABIPipelineStateCacheStats{hr(E_FAIL)});
+}
+
+ABIDynamicInstanceRingBufferStats abiRender2DGetSpriteInstanceRingStats(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return ABIDynamicInstanceRingBufferStats{hr(E_HANDLE)};
+
+    return abi::guard([self]() -> ABIDynamicInstanceRingBufferStats {
+        const G2E::DynamicInstanceRingBufferStats stats = self->GetSpriteInstanceRingStats();
+        ABIDynamicInstanceRingBufferStats result{};
+        result.result               = hr(S_OK);
+        result.capacityElements     = static_cast<std::uint64_t>(stats.capacityElements);
+        result.capacityBytes        = static_cast<std::uint64_t>(stats.capacityBytes);
+        result.cursor               = static_cast<std::uint64_t>(stats.cursor);
+        result.frameElements        = static_cast<std::uint64_t>(stats.frameElements);
+        result.frameHighWater       = static_cast<std::uint64_t>(stats.frameHighWater);
+        result.frameWastedElements  = static_cast<std::uint64_t>(stats.frameWastedElements);
+        result.totalElements        = stats.totalElements;
+        result.totalWastedElements  = stats.totalWastedElements;
+        result.frameCount           = stats.frameCount;
+        result.writeCount           = stats.writeCount;
+        result.wrapCount            = stats.wrapCount;
+        result.growCount            = stats.growCount;
+        result.discardMapCount      = stats.discardMapCount;
+        result.noOverwriteMapCount  = stats.noOverwriteMapCount;
+        result.failedWriteCount     = stats.failedWriteCount;
+        return result;
+    }, ABIDynamicInstanceRingBufferStats{hr(E_FAIL)});
 }
 
 void abiRender2DSetSpriteFilter(ABIHandle renderer, std::int32_t filter) noexcept {
@@ -466,6 +596,125 @@ std::int32_t abiRender2DSetSpriteInstanceCapacity(ABIHandle renderer, std::uint6
 std::uint64_t abiRender2DGetSpriteInstanceCapacity(ABIHandle renderer) noexcept {
     const Renderer* self = rendererOf(renderer);
     return self ? static_cast<std::uint64_t>(self->GetSpriteInstanceCapacity()) : 0;
+}
+
+void abiRender2DSetSpriteCullingEnabled(ABIHandle renderer, std::uint8_t enabled) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->SetSpriteCullingEnabled(enabled != 0);
+}
+
+std::uint8_t abiRender2DIsSpriteCullingEnabled(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return (self && self->IsSpriteCullingEnabled()) ? 1 : 0;
+}
+
+void abiRender2DSetSpriteCullingMargin(ABIHandle renderer, float margin) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->SetSpriteCullingMargin(margin);
+}
+
+float abiRender2DGetSpriteCullingMargin(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return self ? self->GetSpriteCullingMargin() : 0.0f;
+}
+
+void abiRender2DSetSpriteCullingRect(ABIHandle renderer, float left, float top, float right,
+                                     float bottom) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->SetSpriteCullingRect(left, top, right, bottom);
+}
+
+void abiRender2DClearSpriteCullingRect(ABIHandle renderer) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->ClearSpriteCullingRect();
+}
+
+std::uint8_t abiRender2DHasSpriteCullingRect(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    return (self && self->HasSpriteCullingRect()) ? 1 : 0;
+}
+
+ABISpriteCullingStats abiRender2DGetSpriteCullingStats(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return ABISpriteCullingStats{hr(E_HANDLE)};
+
+    return abi::guard([self]() -> ABISpriteCullingStats {
+        const G2E::SpriteCullingStats stats = self->GetSpriteCullingStats();
+        ABISpriteCullingStats result{};
+        result.result           = hr(S_OK);
+        result.candidates       = stats.candidates;
+        result.visible          = stats.visible;
+        result.culled           = stats.culled;
+        result.axisAlignedTests = stats.axisAlignedTests;
+        result.rotatedTests     = stats.rotatedTests;
+        result.skipped          = stats.skipped;
+        return result;
+    }, ABISpriteCullingStats{hr(E_FAIL)});
+}
+
+ABIGpuUploadStats abiRender2DGetGpuUploadStats(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return ABIGpuUploadStats{hr(E_HANDLE)};
+
+    return abi::guard([self]() -> ABIGpuUploadStats {
+        const G2E::GpuUploadStats stats = self->GetGpuUploadStats();
+        ABIGpuUploadStats result{};
+        result.result                  = hr(S_OK);
+        result.frameTextureUploads     = stats.frameTextureUploads;
+        result.frameTextureUploadBytes = stats.frameTextureUploadBytes;
+        result.frameD2DUploads         = stats.frameD2DUploads;
+        result.frameD2DUploadBytes     = stats.frameD2DUploadBytes;
+        result.frameBufferUploads      = stats.frameBufferUploads;
+        result.frameBufferUploadBytes  = stats.frameBufferUploadBytes;
+        result.frameTotalUploads       = stats.frameTotalUploads;
+        result.frameTotalUploadBytes   = stats.frameTotalUploadBytes;
+        result.frameFailedUploads      = stats.frameFailedUploads;
+        result.totalTextureUploads     = stats.totalTextureUploads;
+        result.totalTextureUploadBytes = stats.totalTextureUploadBytes;
+        result.totalD2DUploads         = stats.totalD2DUploads;
+        result.totalD2DUploadBytes     = stats.totalD2DUploadBytes;
+        result.totalBufferUploads      = stats.totalBufferUploads;
+        result.totalBufferUploadBytes  = stats.totalBufferUploadBytes;
+        result.totalUploads            = stats.totalUploads;
+        result.totalUploadBytes        = stats.totalUploadBytes;
+        result.totalFailedUploads      = stats.totalFailedUploads;
+        result.peakFrameUploadBytes    = stats.peakFrameUploadBytes;
+        result.frameCount              = stats.frameCount;
+        return result;
+    }, ABIGpuUploadStats{hr(E_FAIL)});
+}
+
+void abiRender2DResetGpuUploadStats(ABIHandle renderer) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->ResetGpuUploadStats();
+}
+
+ABIFrameTimeStats abiRenderGetFrameTimeStats(ABIHandle renderer) noexcept {
+    const Renderer* self = rendererOf(renderer);
+    if(self == nullptr) return ABIFrameTimeStats{hr(E_HANDLE)};
+
+    return abi::guard([self]() -> ABIFrameTimeStats {
+        const G2E::FrameTimeStats& stats = self->GetFrameTimeStats();
+        ABIFrameTimeStats result{};
+        result.result          = hr(S_OK);
+        result.frameCount      = stats.frameCount;
+        result.gpuSampleCount  = stats.gpuSampleCount;
+        result.windowFrames    = stats.windowFrames;
+        result.gpuWindowFrames = stats.gpuWindowFrames;
+        result.windowSize      = stats.windowSize;
+        result.lastCpuMs       = stats.lastCpuMs;
+        result.lastGpuMs       = stats.lastGpuMs;
+        result.avgCpuMs        = stats.avgCpuMs;
+        result.avgGpuMs        = stats.avgGpuMs;
+        result.minCpuMs        = stats.minCpuMs;
+        result.maxCpuMs        = stats.maxCpuMs;
+        result.minGpuMs        = stats.minGpuMs;
+        result.maxGpuMs        = stats.maxGpuMs;
+        result.peakCpuMs       = stats.peakCpuMs;
+        result.peakGpuMs       = stats.peakGpuMs;
+        result.totalCpuMs      = stats.totalCpuMs;
+        result.totalGpuMs      = stats.totalGpuMs;
+        return result;
+    }, ABIFrameTimeStats{hr(E_FAIL)});
+}
+
+void abiRenderResetFrameTimeStats(ABIHandle renderer) noexcept {
+    if(Renderer* self = rendererOf(renderer)) self->ResetFrameTimeStats();
 }
 
 void abiRenderSetGpuTimerEnabled(ABIHandle renderer, std::uint8_t enabled) noexcept {
@@ -698,13 +947,15 @@ void abiRender2DResetTransform(ABIHandle renderer) noexcept {
 
 std::int32_t abiRender2DSetCamera(ABIHandle renderer, ABIHandle camera) noexcept {
     Renderer* self = rendererOf(renderer);
-    if(self == nullptr) return hr(E_HANDLE);
+    if(self == nullptr) return abi::lastError();
 
-    G2E::Camera2D* target = abi::toPointer<G2E::Camera2D>(camera);
-    if(target == nullptr) {
+    if(camera == ABI_HANDLE_INVALID) {
         self->ResetCamera();
         return hr(S_OK);
     }
+
+    G2E::Camera2D* target = abi::toPointer<G2E::Camera2D>(camera, abi::HandleKind::Camera2D);
+    if(target == nullptr) return abi::lastError();
 
     return abi::guard([self, target]() -> std::int32_t {
         return hr(self->SetCamera(target));
@@ -750,11 +1001,31 @@ std::int32_t abiDeviceGetRemovedReason(ABIHandle device) noexcept {
 
 std::uint8_t abiDeviceCheckStatus(ABIHandle device) noexcept {
     Device* self = deviceOf(device);
-    if(self == nullptr) return 1;
+    if(self == nullptr) return 0;
 
     return abi::guard([self]() -> std::uint8_t {
         return FAILED(self->CheckDeviceStatus()) ? 1 : 0;
-    }, 1);
+    }, 0);
+}
+
+std::int32_t abiDeviceMarkLost(ABIHandle device, std::int32_t reason) noexcept {
+    Device* self = deviceOf(device);
+    if(self == nullptr) return hr(E_HANDLE);
+
+    return abi::guard([self, reason]() -> std::int32_t {
+        return hr(self->MarkLost(static_cast<HRESULT>(reason)));
+    }, hr(E_FAIL));
+}
+
+std::int32_t abiDeviceGetGeneration(ABIHandle device) noexcept {
+    const Device* self = deviceOf(device);
+    return self ? static_cast<std::int32_t>(self->getGeneration()) : 0;
+}
+
+std::int32_t abiDeviceGetLastRecreateResult(ABIHandle device) noexcept {
+    const Device* self = deviceOf(device);
+    if(self == nullptr) return hr(E_HANDLE);
+    return hr(self->getLastRecreateResult());
 }
 
 void abiDeviceShutdown(ABIHandle device) noexcept {
@@ -807,6 +1078,24 @@ std::int32_t abiSwapchainPostResize(ABIHandle swapchain, std::uint32_t width, st
     return abi::guard([self, width, height]() -> std::int32_t {
         return hr(self->PostResize(width, height));
     }, hr(E_FAIL));
+}
+
+std::int32_t abiSwapchainRecover(ABIHandle swapchain) noexcept {
+    Swapchain* self = swapchainOf(swapchain);
+    if(self == nullptr) return hr(E_HANDLE);
+    return abi::guard([self]() -> std::int32_t {
+        return hr(self->Recover());
+    }, hr(E_FAIL));
+}
+
+std::uint8_t abiSwapchainHasPendingResize(ABIHandle swapchain) noexcept {
+    const Swapchain* self = swapchainOf(swapchain);
+    return (self && self->hasPendingResize()) ? 1 : 0;
+}
+
+std::int32_t abiSwapchainGetLastResizeResult(ABIHandle swapchain) noexcept {
+    const Swapchain* self = swapchainOf(swapchain);
+    return self ? hr(self->getLastResizeResult()) : hr(E_HANDLE);
 }
 
 void abiSwapchainRelease(ABIHandle swapchain) noexcept {

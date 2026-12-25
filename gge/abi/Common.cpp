@@ -70,6 +70,36 @@ const char* utf8CString(const std::string& text) noexcept {
 
 extern "C" {
 
+std::int32_t abiGetLastError() noexcept {
+    return abi::lastError();
+}
+
+void abiClearLastError() noexcept {
+    abi::clearLastError();
+}
+
+const char* abiErrorName(std::int32_t error) noexcept {
+    switch(error) {
+        case ABI_OK:                       return "OK";
+        case ABI_ERROR_INVALID_HANDLE:     return "INVALID_HANDLE";
+        case ABI_ERROR_INVALID_ARGUMENT:   return "INVALID_ARGUMENT";
+        case ABI_ERROR_NULL_POINTER:       return "NULL_POINTER";
+        case ABI_ERROR_WRONG_HANDLE_TYPE:  return "WRONG_HANDLE_TYPE";
+        case ABI_ERROR_ACCESS_DENIED:      return "ACCESS_DENIED";
+        case ABI_ERROR_NOT_INITIALIZED:    return "NOT_INITIALIZED";
+        case ABI_ERROR_INVALID_STATE:      return "INVALID_STATE";
+        case ABI_ERROR_ALREADY_EXISTS:     return "ALREADY_EXISTS";
+        case ABI_ERROR_NOT_FOUND:          return "NOT_FOUND";
+        case ABI_ERROR_BUFFER_TOO_SMALL:   return "BUFFER_TOO_SMALL";
+        case ABI_ERROR_CANCELLED:          return "CANCELLED";
+        case ABI_ERROR_NOT_IMPLEMENTED:    return "NOT_IMPLEMENTED";
+        case ABI_ERROR_OUT_OF_MEMORY:      return "OUT_OF_MEMORY";
+        case ABI_ERROR_UNEXPECTED:         return "UNEXPECTED";
+        case ABI_ERROR_FAILED:             return "FAILED";
+        default:                           return "UNKNOWN";
+    }
+}
+
 ABIHandleCacheStats abiHandleCacheGetStats() noexcept {
     const abi::detail::HandleCacheStats& stats = abi::detail::handleCacheStats();
     return ABIHandleCacheStats{
