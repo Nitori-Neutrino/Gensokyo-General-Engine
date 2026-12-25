@@ -49,6 +49,7 @@ class ReleaseTuning {}
     <file name="..\\..\\src\\gge\\abi\\Common.cpp"/>
 
     <file name="..\\..\\src\\gge\\abi\\win32\\ABISystemInfo.cpp"/>
+    <file name="..\\..\\src\\gge\\abi\\win32\\ABIConsole.cpp"/>
     <file name="..\\..\\src\\gge\\abi\\win32\\ABICpuUsageMonitor.cpp"/>
     <file name="..\\..\\src\\gge\\abi\\win32\\ABIGameTimer.cpp"/>
     <file name="..\\..\\src\\gge\\abi\\win32\\ABIFrameScheduler.cpp"/>
@@ -65,6 +66,9 @@ class ReleaseTuning {}
     <file name="..\\..\\src\\gge\\abi\\graphic\\ABIRenderTarget.cpp"/>
     <file name="..\\..\\src\\gge\\abi\\graphic\\ABIOpenGLRenderer.cpp"/>
     <file name="..\\..\\src\\gge\\abi\\graphic\\ABIBitmapData.cpp"/>
+    <file name="..\\..\\src\\gge\\abi\\graphic\\ABITextureAtlas.cpp"/>
+
+    <file name="..\\..\\src\\gge\\core\\assets\\TextureAtlas.cpp"/>
 
     <file name="..\\..\\src\\gge\\abi\\object\\ABIObject.cpp"/>
     <file name="..\\..\\src\\gge\\abi\\object\\ABISprite.cpp"/>
@@ -76,16 +80,38 @@ class ReleaseTuning {}
 
     <file name="..\\..\\src\\gge\\abi\\interface\\ABIUUID.cpp"/>
 
+    <file name="..\\..\\src\\gge\\core\\ResourceManager.cpp"/>
+
     <file name="..\\..\\src\\gge\\core\\object\\Basic.cpp"/>
     <file name="..\\..\\src\\gge\\core\\object\\Object.cpp"/>
     <file name="..\\..\\src\\gge\\core\\object\\Sprite.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\object\\Transform2D.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\object\\DirtyTransform.cpp"/>
     <file name="..\\..\\src\\gge\\core\\object\\Camera2D.cpp"/>
     <file name="..\\..\\src\\gge\\core\\game\\GameState.cpp"/>
     <file name="..\\..\\src\\gge\\core\\game\\StateManager.cpp"/>
 
+    <file name="..\\..\\src\\gge\\core\\instance\\FrameTimeMonitor.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\instance\\GameInstance.cpp"/>
+
+    <file name="..\\..\\src\\gge\\core\\scene\\Transform2D.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\scene\\GameObject.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\scene\\ObjectGroup.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\scene\\Scene.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\scene\\SceneManager.cpp"/>
+
     <file name="..\\..\\src\\gge\\core\\graphic\\Renderer.cpp"/>
     <file name="..\\..\\src\\gge\\core\\graphic\\Render.cpp"/>
     <file name="..\\..\\src\\gge\\core\\graphic\\Render2D.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\SpriteBatchKey.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\DynamicInstanceRingBuffer.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\SpriteCulling.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\GpuUploadStats.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\FrameTimeStats.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\SpriteRenderer.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\TextRenderer.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\GpuProfiler.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\graphic\\PipelineStateCache.cpp"/>
     <file name="..\\..\\src\\gge\\core\\graphic\\Device.cpp"/>
     <file name="..\\..\\src\\gge\\core\\graphic\\Swapchain.cpp"/>
     <file name="..\\..\\src\\gge\\core\\graphic\\Backbuffer.cpp"/>
@@ -94,14 +120,17 @@ class ReleaseTuning {}
     <file name="..\\..\\src\\gge\\core\\graphic\\image\\PngBitmap.cpp"/>
 
     <file name="..\\..\\src\\gge\\core\\win32\\SystemInfo.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\win32\\Console.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\GameTimer.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\FrameScheduler.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\win32\\InputContext.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\Input.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\Power.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\Display.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\Dialog.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\Window.cpp"/>
     <file name="..\\..\\src\\gge\\core\\win32\\Audio.cpp"/>
+    <file name="..\\..\\src\\gge\\core\\library\\stb_vorbis.c"/>
 </files>
 <files id="haxe">
     <compilerflag value="-I..\\..\\src\\gge"/>
@@ -136,11 +165,15 @@ class Main {
         #elseif G2E_FNF
         // FNF 移植目标：由 fnf.hxml 传入 -D G2E_FNF 并追加 -cp src/game/fnf.
         // 走 Psych 自己的 `Main`（负责 Mods / 存档 / 控制等初始化），再驱动 G2E 主循环。
+        gge.engine.win32.Console.initFromArgs();
         Sys.exit(gge.framework.fnf.FnfBootstrap.run());
         #else
+        // 启动项 --ShowOutput：仅在存在时显示控制台窗口并输出 trace / 调试信息；
+        // 默认（GUI 子系统）不创建控制台窗口，也不输出调试内容。
+        gge.engine.win32.Console.initFromArgs();
         // game/fnf 是 Psych Engine 的完整移植目标，尚未接入默认构建；
         // 默认构建只运行引擎自身的启动画面。
-        var mainGame:FlxGame = Entry.run(new IntroState(new Menu()), "Gensokyo General Engine v1", 1280, 960, 512);
+        var mainGame:FlxGame = Entry.run(new IntroState(new Menu()), "Gensokyo General Engine v1", 1280, 960, 60);
         // 全部界面素材都按 4:3（1280×960）排版：开启信箱模式后，即使窗口被拉成
         // 16:9 / 任意比例，画面也等比缩放并居中留黑边，而不会横向拉伸。
         mainGame.letterbox = true;
