@@ -3,9 +3,10 @@
 #pragma once
 
 #include "win32/FrameScheduler.h"
-#include "GameInstance.h"
 
 namespace G2E {
+class GameInstance;
+
 class GameLoop {
 public:
     HRESULT run(GameInstance& game);

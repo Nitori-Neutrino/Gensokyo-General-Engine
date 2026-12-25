@@ -1,4 +1,6 @@
 #include "Render.h"
+#include "Device.h"
+#include "win32/GameTimer.h"
 
 #include <utility>
 
@@ -7,7 +9,11 @@ namespace {
 constexpr DXGI_FORMAT kDepthStencilFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
 }
 
-HRESULT Render::Init(ID3D11Device* device, HWND handle) {
+Render::~Render() {
+    Release();
+}
+
+HRESULT Render::Init(ID3D11Device* device, HWND handle, std::uint32_t deviceGeneration) {
     if(!device || !handle) return E_INVALIDARG;
     if(RenderDevice)       return E_UNEXPECTED;
 
@@ -24,8 +30,15 @@ HRESULT Render::Init(ID3D11Device* device, HWND handle) {
     RenderDevice  = device;
     RenderContext = std::move(context);
 
-    // GPU 计时是可选能力：失败时只关闭统计，不影响渲染初始化。
-    static_cast<void>(CreateGpuTimerQueries());
+    // 管线状态缓存只绑定设备，不在这里创建状态对象。
+    hr = PipelineStates.Init(RenderDevice.Get(), deviceGeneration);
+    if(FAILED(hr)) {
+        Release();
+        return hr;
+    }
+
+    // GPU 计时是可选能力：GpuProfiler 初始化失败时只关闭统计，不影响渲染初始化。
+    static_cast<void>(Profiler.Init(RenderDevice.Get()));
 
     hr = CreateDefaultPipelineStates();
     if(FAILED(hr)) {
@@ -44,6 +57,7 @@ HRESULT Render::Init(ID3D11Device* device, HWND handle) {
         return hr;
     }
 
+    ResourceGeneration = deviceGeneration;
     return S_OK;
 }
 
@@ -55,23 +69,35 @@ void Render::Release() noexcept {
     ReleaseBackBufferViews();
 
     SwapChain.Release();
-
-    for(GpuTimerFrame& frame : GpuTimers) {
-        frame.disjoint.Reset();
-        frame.start.Reset();
-        frame.end.Reset();
-        frame.inFlight = false;
-    }
-    GpuTimerAvailable = false;
-    GpuTimerStarted   = false;
-    LastGpuFrameTimeMs = -1.0;
+    Profiler.Release();
+    FrameTimingActive = false;
+    InFrame = false;
 
     TextFactory.Reset();
     DefaultBlendState.Reset();
     DefaultRasterizerState.Reset();
     DefaultDepthStencilState.Reset();
+    PipelineStates.Release();
     RenderContext.Reset();
     RenderDevice.Reset();
+}
+
+GpuResourceStats Render::GetGpuResourceStats() const noexcept {
+    GpuResourceStats stats{};
+    stats.deviceGeneration = ResourceGeneration;
+
+    if(SwapChain.get() != nullptr) ++stats.liveSwapchains;
+    if(SwapChain.getBackBuffer() != nullptr) ++stats.liveTextures;
+    if(DSBuffer.Get() != nullptr) ++stats.liveTextures;
+    if(RTV.Get() != nullptr) ++stats.liveViews;
+    if(DSV.Get() != nullptr) ++stats.liveViews;
+
+    stats.livePipelineStates = PipelineStates.GetStats().liveStates;
+    stats.liveQueries = Profiler.GetQueryCount();
+
+    stats.liveResources = stats.liveTextures + stats.liveViews + stats.liveBuffers +
+                          stats.livePipelineStates + stats.liveQueries + stats.liveSwapchains;
+    return stats;
 }
 
 HRESULT Render::CreateDefaultPipelineStates() {
@@ -82,18 +108,18 @@ HRESULT Render::CreateDefaultPipelineStates() {
     depthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
     depthDesc.DepthFunc = D3D11_COMPARISON_LESS;
 
-    ComPtr<ID3D11DepthStencilState> depthState;
-    HRESULT hr = RenderDevice->CreateDepthStencilState(&depthDesc, depthState.GetAddressOf());
-    if(FAILED(hr)) return hr;
+    ID3D11DepthStencilState* depthState = nullptr;
+    HRESULT hr = PipelineStates.GetDepthStencilState(depthDesc, &depthState);
+    if(FAILED(hr) || depthState == nullptr) return FAILED(hr) ? hr : E_FAIL;
 
     D3D11_RASTERIZER_DESC rasterizerDesc{};
     rasterizerDesc.FillMode = D3D11_FILL_SOLID;
     rasterizerDesc.CullMode = D3D11_CULL_BACK;
     rasterizerDesc.DepthClipEnable = TRUE;
 
-    ComPtr<ID3D11RasterizerState> rasterizerState;
-    hr = RenderDevice->CreateRasterizerState(&rasterizerDesc, rasterizerState.GetAddressOf());
-    if(FAILED(hr)) return hr;
+    ID3D11RasterizerState* rasterizerState = nullptr;
+    hr = PipelineStates.GetRasterizerState(rasterizerDesc, &rasterizerState);
+    if(FAILED(hr) || rasterizerState == nullptr) return FAILED(hr) ? hr : E_FAIL;
 
     D3D11_BLEND_DESC blendDesc{};
     blendDesc.RenderTarget[0].SrcBlend = D3D11_BLEND_ONE;
@@ -104,13 +130,14 @@ HRESULT Render::CreateDefaultPipelineStates() {
     blendDesc.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
     blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 
-    ComPtr<ID3D11BlendState> blendState;
-    hr = RenderDevice->CreateBlendState(&blendDesc, blendState.GetAddressOf());
-    if(FAILED(hr)) return hr;
+    ID3D11BlendState* blendState = nullptr;
+    hr = PipelineStates.GetBlendState(blendDesc, &blendState);
+    if(FAILED(hr) || blendState == nullptr) return FAILED(hr) ? hr : E_FAIL;
 
-    DefaultDepthStencilState = std::move(depthState);
-    DefaultRasterizerState = std::move(rasterizerState);
-    DefaultBlendState = std::move(blendState);
+    // 缓存持有这些对象；这里保留 ComPtr 引用，便于默认状态查询与快速绑定。
+    DefaultDepthStencilState = depthState;
+    DefaultRasterizerState = rasterizerState;
+    DefaultBlendState = blendState;
     return S_OK;
 }
 
@@ -174,7 +201,9 @@ HRESULT Render::Resize(UINT width, UINT height) {
     if(!RenderDevice)             return S_FALSE;
 
     // 视图的释放 / 重建由交换链的前后回调完成，这里只负责转发。
-    return SwapChain.Resize(width, height);
+    const HRESULT hr = SwapChain.Resize(width, height);
+    if(IsDeviceLostResult(hr)) OnDeviceLost(hr);
+    return hr;
 }
 
 HRESULT Render::Clear() {
@@ -225,7 +254,9 @@ HRESULT Render::ClearDepthStencil(float depth, UINT8 stencil) {
 
 HRESULT Render::Present(UINT syncInterval, UINT flags) {
     if(!RenderContext) return E_UNEXPECTED;
-    return SwapChain.Present(syncInterval, flags);
+    const HRESULT hr = SwapChain.Present(syncInterval, flags);
+    if(IsDeviceLostResult(hr)) OnDeviceLost(hr);
+    return hr;
 }
 
 HRESULT Render::SetViewport(float x, float y, float width, float height) {
@@ -271,99 +302,23 @@ HRESULT Render::SetupFramePipeline() {
     return S_OK;
 }
 
-HRESULT Render::CreateGpuTimerQueries() {
-    GpuTimerAvailable = false;
-    if(!RenderDevice) return E_UNEXPECTED;
-
-    for(GpuTimerFrame& frame : GpuTimers) {
-        frame.disjoint.Reset();
-        frame.start.Reset();
-        frame.end.Reset();
-        frame.inFlight = false;
-
-        D3D11_QUERY_DESC disjointDesc{};
-        disjointDesc.Query = D3D11_QUERY_TIMESTAMP_DISJOINT;
-        D3D11_QUERY_DESC timestampDesc{};
-        timestampDesc.Query = D3D11_QUERY_TIMESTAMP;
-
-        if(FAILED(RenderDevice->CreateQuery(&disjointDesc, frame.disjoint.GetAddressOf())) ||
-           FAILED(RenderDevice->CreateQuery(&timestampDesc, frame.start.GetAddressOf())) ||
-           FAILED(RenderDevice->CreateQuery(&timestampDesc, frame.end.GetAddressOf()))) {
-            for(GpuTimerFrame& cleanup : GpuTimers) {
-                cleanup.disjoint.Reset();
-                cleanup.start.Reset();
-                cleanup.end.Reset();
-                cleanup.inFlight = false;
-            }
-            GpuTimerStarted = false;
-            return E_FAIL;
-        }
-    }
-
-    GpuTimerIndex = 0;
-    GpuTimerStarted = false;
-    LastGpuFrameTimeMs = -1.0;
-    GpuTimerAvailable = true;
-    return S_OK;
-}
-
-void Render::BeginGpuTimer() noexcept {
-    if(!GpuTimerEnabled || !GpuTimerAvailable || !RenderContext || GpuTimerStarted) return;
-
-    GpuTimerFrame& frame = GpuTimers[GpuTimerIndex];
-    // 环形槽位仍在使用中时跳过本帧，避免阻塞 CPU 等待 GPU。
-    if(frame.inFlight) return;
-
-    RenderContext->Begin(frame.disjoint.Get());
-    RenderContext->End(frame.start.Get());
-    frame.inFlight = true;
-    GpuTimerStarted = true;
-}
-
-void Render::EndGpuTimer() noexcept {
-    if(!GpuTimerEnabled || !GpuTimerAvailable || !RenderContext || !GpuTimerStarted) return;
-
-    GpuTimerFrame& frame = GpuTimers[GpuTimerIndex];
-    RenderContext->End(frame.end.Get());
-    RenderContext->End(frame.disjoint.Get());
-
-    GpuTimerStarted = false;
-    GpuTimerIndex = (GpuTimerIndex + 1) % kGpuTimerFrameCount;
-}
-
-void Render::PollGpuTimers() noexcept {
-    if(!GpuTimerEnabled || !GpuTimerAvailable || !RenderContext) return;
-
-    for(GpuTimerFrame& frame : GpuTimers) {
-        if(!frame.inFlight) continue;
-
-        D3D11_QUERY_DATA_TIMESTAMP_DISJOINT disjoint{};
-        const HRESULT disjointHr = RenderContext->GetData(
-            frame.disjoint.Get(), &disjoint, sizeof(disjoint), 0);
-        if(disjointHr == S_FALSE) continue; // 结果尚未就绪，不阻塞
-
-        if(disjointHr == S_OK && disjoint.Disjoint == FALSE && disjoint.Frequency != 0) {
-            UINT64 start = 0;
-            UINT64 end   = 0;
-            if(RenderContext->GetData(frame.start.Get(), &start, sizeof(start), 0) == S_OK &&
-               RenderContext->GetData(frame.end.Get(), &end, sizeof(end), 0) == S_OK && end >= start) {
-                LastGpuFrameTimeMs = static_cast<double>(end - start) * 1000.0 /
-                                     static_cast<double>(disjoint.Frequency);
-            }
-        }
-
-        frame.inFlight = false;
-    }
-}
-
 double Render::getGpuFrameTimeMs() noexcept {
-    if(!GpuTimerEnabled) return -1.0;
-    PollGpuTimers();
-    return GpuTimerAvailable ? LastGpuFrameTimeMs : -1.0;
+    return Profiler.GetFrameTimeMs(RenderContext.Get());
 }
 
 HRESULT Render::BeginFrame() {
     if(!RenderContext) return E_UNEXPECTED;
+
+    // Resize 失败后后台缓冲视图已被释放，或仍有回滚后待重试的目标尺寸：
+    // 先尝试恢复交换链（成功时 PostResize 回调会重建 RTV/DSV）。
+    if(SwapChain.getState() == SwapChainState::Lost || SwapChain.hasPendingResize()) {
+        const HRESULT recoverHr = SwapChain.Recover();
+        if(FAILED(recoverHr) && SwapChain.getState() != SwapChainState::Ready) {
+            if(IsDeviceLostResult(recoverHr)) OnDeviceLost(recoverHr);
+            return recoverHr;
+        }
+    }
+
     if(!RTV)           return E_UNEXPECTED;
     if(InFrame)        return S_FALSE;
 
@@ -389,8 +344,13 @@ HRESULT Render::BeginFrame() {
         if(FAILED(hr)) return hr;
     }
 
-    PollGpuTimers();
-    BeginGpuTimer();
+    Profiler.Poll(RenderContext.Get());
+    Profiler.BeginFrame(RenderContext.Get());
+
+    // CPU 帧耗时从帧提交开始计时（不含上面的帧延迟等待），
+    // 在 EndFrame 调用 Present 之前结算，因此不含垂直同步 / Present 阻塞。
+    FrameStartSeconds = GameTimer::getTimestampSeconds();
+    FrameTimingActive = true;
 
     InFrame = true;
     return S_OK;
@@ -400,7 +360,15 @@ HRESULT Render::EndFrame() {
     if(!RenderContext) return E_UNEXPECTED;
     if(!InFrame)       return S_FALSE;
 
-    EndGpuTimer();
+    Profiler.EndFrame(RenderContext.Get());
+
+    if(FrameTimingActive) {
+        // GPU 样本异步读取：刚提交的查询通常尚未完成，返回的是最近一次完成样本（或 -1）。
+        const double cpuMs = (GameTimer::getTimestampSeconds() - FrameStartSeconds) * 1000.0;
+        const double gpuMs = Profiler.GetFrameTimeMs(RenderContext.Get());
+        FrameTimes.RecordFrame(cpuMs, gpuMs);
+        FrameTimingActive = false;
+    }
 
     InFrame = false;
     return Present(VSyncEnabled ? 1u : 0u);

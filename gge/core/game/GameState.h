@@ -53,6 +53,7 @@ public:
                       "GameState::add<T>: T must derive from G2E::GameObject");
         auto child = std::make_unique<T>(std::forward<Args>(args)...);
         T* raw = child.get();
+        raw->Owner = this;
         Members.push_back(std::move(child));
         return raw;
     }

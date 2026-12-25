@@ -1,6 +1,8 @@
 #ifndef GENSOKYO_GENERAL_ENGINE_SYSTEM_INFO_HEADER
 #define GENSOKYO_GENERAL_ENGINE_SYSTEM_INFO_HEADER
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -65,6 +67,13 @@ public:
     static std::wstring  getOsVersion();          // 例如 "Windows 10.0.22631"
     static double        getSystemUptimeSeconds() noexcept;
     static std::uint32_t getProcessId() noexcept;
+
+    // 将 C 运行库字符集（LC_CTYPE）切换为 UTF-8，并把连接到控制台的
+    // stdout / stderr 桥接为 UTF-8 解码 + WriteConsoleW 输出，使中文输出
+    // 不依赖控制台代码页；locale 切换成功返回 true。
+    // hxcpp 启动时 setlocale(LC_ALL, "") 会把字符集设为系统 ANSI 代码页
+    // （简体中文为 936/GBK），导致 UTF-8 文本打印成乱码。
+    static bool          enableUtf8Locale() noexcept;
 };
 
 } // namespace G2E

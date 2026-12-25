@@ -22,21 +22,37 @@ StateManager::~StateManager() {
 
 void StateManager::switchTo(std::unique_ptr<GameState> next) {
     if(!next) return;
+    // 已由本管理器持有的对象不能再次接管（unique_ptr 会形成双重所有权）。
+    if(isManaged(next.get())) return;
+
     destroyState(PendingState);
     PendingState = std::move(next);
 }
 
+bool StateManager::isActive(const GameState* state) const noexcept {
+    if(state == nullptr) return false;
+    return CurrentState.get() == state || SubState.get() == state ||
+           PendingState.get() == state || PendingSubState.get() == state;
+}
+
+bool StateManager::isClosedSubState(const GameState* state) const noexcept {
+    if(state == nullptr) return false;
+    for(const auto& closed : ClosedSubStates) {
+        if(closed.get() == state) return true;
+    }
+    return false;
+}
+
+bool StateManager::isManaged(const GameState* state) const noexcept {
+    if(state == nullptr) return false;
+    return isActive(state) || isClosedSubState(state);
+}
+
 void StateManager::openSubState(std::unique_ptr<GameState> subState) {
     if(!subState) return;
-
-    for(auto it = ClosedSubStates.begin(); it != ClosedSubStates.end(); ++it) {
-        if(it->get() != subState.get()) continue;
-        subState.release();
-        PendingSubState = std::move(*it);
-        ClosedSubStates.erase(it);
-        CloseSubStateRequested = false;
-        return;
-    }
+    // 已由本管理器持有的对象不能再次接管：已关闭子状态请用 reopenClosedSubState()，
+    // 活跃 / 待应用对象不能重复打开。
+    if(isManaged(subState.get())) return;
 
     destroyState(PendingSubState);
     PendingSubState        = std::move(subState);
@@ -51,15 +67,45 @@ void StateManager::closeSubState() noexcept {
     CloseSubStateRequested = (SubState != nullptr);
 }
 
-bool StateManager::releaseClosedSubState(GameState* state) noexcept {
+bool StateManager::reopenClosedSubState(GameState* state) noexcept {
     if(state == nullptr) return false;
+
     for(auto it = ClosedSubStates.begin(); it != ClosedSubStates.end(); ++it) {
         if(it->get() != state) continue;
-        it->release();
+
+        // 所有权一直在管理器手里：只需从 ClosedSubStates 移入待打开槽位，
+        // 替换掉尚未应用的旧 PendingSubState。
+        std::unique_ptr<GameState> owned = std::move(*it);
         ClosedSubStates.erase(it);
+        destroyState(PendingSubState);
+        PendingSubState        = std::move(owned);
+        CloseSubStateRequested = false;
         return true;
     }
     return false;
+}
+
+std::unique_ptr<GameState> StateManager::takeClosedSubState(GameState* state) noexcept {
+    if(state == nullptr) return nullptr;
+
+    for(auto it = ClosedSubStates.begin(); it != ClosedSubStates.end(); ++it) {
+        if(it->get() != state) continue;
+
+        std::unique_ptr<GameState> owned = std::move(*it);
+        ClosedSubStates.erase(it);
+        owned->Manager = nullptr;
+        return owned;
+    }
+    return nullptr;
+}
+
+bool StateManager::releaseClosedSubState(GameState* state) noexcept {
+    std::unique_ptr<GameState> owned = takeClosedSubState(state);
+    if(!owned) return false;
+
+    // 所有权已交给调用方（裸指针）；不在这里销毁。
+    static_cast<void>(owned.release());
+    return true;
 }
 
 void StateManager::update(float deltaTime) {
@@ -105,6 +151,13 @@ void StateManager::applyPendingChanges() {
         }
         CloseSubStateRequested = false;
 
+        // 旧主状态的已关闭子状态（ClosedSubStates 仅用于复用已关闭的同一子状态实例）
+        // 在新主状态下不会再被复用，这里统一释放，避免无限累积。
+        for(auto& closed : ClosedSubStates) {
+            destroyState(closed);
+        }
+        ClosedSubStates.clear();
+
         if(CurrentState) {
             CurrentState->onExit();
             destroyState(CurrentState);
@@ -122,6 +175,15 @@ void StateManager::applyPendingChanges() {
             SubState->onExit();
             destroyState(SubState);
         }
+
+        // 若本次打开是在复用已关闭的同一子状态实例，openSubState() 已把它从
+        // ClosedSubStates 移出到 PendingSubState；其余关闭子状态不会被复用
+        // （Haxe 侧每次打开通常是新实例），在这里销毁以防止子状态泄漏。
+        for(auto& closed : ClosedSubStates) {
+            destroyState(closed);
+        }
+        ClosedSubStates.clear();
+
         SubState          = std::move(PendingSubState);
         SubState->Manager = this;
         SubState->createOnce();

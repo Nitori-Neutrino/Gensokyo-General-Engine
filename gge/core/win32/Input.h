@@ -1,33 +1,27 @@
 #ifndef GENSOKYO_GENERAL_ENGINE_INPUT_HEADER
 #define GENSOKYO_GENERAL_ENGINE_INPUT_HEADER
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #pragma once
 
-#include <array>
+#include "InputContext.h"
+
 #include <cstdint>
-#include <string>
-#include <windows.h>
-#include <Xinput.h>
 
 namespace G2E {
 
-enum class MouseButton : std::uint8_t {
-    Left = 0,
-    Right,
-    Middle,
-    X1,
-    X2,
-    Count
-};
-
-// 键盘 / 鼠标输入聚合器（进程内单例）。
-// Window 会在创建时自动 attach，并在 ProcessMsg() 中开启新一帧、转发窗口消息，
-// 因此引擎侧只需要每帧查询状态即可：
-//     if(input.isKeyPressed('W')) ...
-// 也可以在自定义窗口过程中手动调用 handleMessage()。
+// 进程级输入门面：持有默认 InputContext，并允许把全局查询路由到当前活动上下文。
+//
+// 兼容行为：默认单例操作全部转发到默认上下文；Window::Create 自动 attach 默认
+// 上下文，Window::ProcessMsg 转发消息，Window::RunFrame 推进帧。
+//
+// 多上下文：可创建独立 InputContext（绑定不同 HWND 或作为模态输入层），通过
+// setActiveContext() / InputContextScope 临时切换全局 Input 查询目标；活动上下文
+// 不拥有所有权，销毁前必须恢复默认上下文。
 class Input {
 public:
     static Input& instance() noexcept;
@@ -37,94 +31,99 @@ public:
     Input(const Input&)            = delete;
     Input& operator=(const Input&) = delete;
 
-    void attach(HWND hwnd) noexcept;
-    void detach() noexcept;
+    // ------------------------------------------------------------ 上下文管理
+    [[nodiscard]] InputContext& getDefaultContext() noexcept {return DefaultContext;}
+    [[nodiscard]] const InputContext& getDefaultContext() const noexcept {return DefaultContext;}
+    [[nodiscard]] InputContext& getActiveContext() noexcept {
+        return ActiveContext ? *ActiveContext : DefaultContext;
+    }
+    [[nodiscard]] const InputContext& getActiveContext() const noexcept {
+        return ActiveContext ? *ActiveContext : DefaultContext;
+    }
+    // 传入 nullptr 或默认上下文地址恢复默认上下文。
+    void setActiveContext(InputContext* context) noexcept {
+        ActiveContext = (context == nullptr || context == &DefaultContext) ? nullptr : context;
+    }
 
-    void beginFrame() noexcept;
+    // ------------------------------------------------------------ 兼容转发接口
+    void attach(HWND hwnd) noexcept {getActiveContext().attach(hwnd);}
+    void detach() noexcept {getActiveContext().detach();}
+
+    void beginFrame() noexcept {getActiveContext().beginFrame();}
 
     void copyGamepadStates(std::uint8_t* connected, std::uint16_t* buttons,
-                           std::uint8_t* triggers, std::int16_t* axes) const noexcept;
+                           std::uint8_t* triggers, std::int16_t* axes) const noexcept {
+        getActiveContext().copyGamepadStates(connected, buttons, triggers, axes);
+    }
 
-    // 每次 beginFrame 自增；用于“同一渲染帧内多个逻辑步”跳过重复快照。
-    std::uint64_t getFrameCounter() const noexcept {return FrameCounter;}
+    void copyKeyStates(std::uint8_t* down, std::uint8_t* pressed,
+                       std::uint8_t* released) const noexcept {
+        getActiveContext().copyKeyStates(down, pressed, released);
+    }
 
-    bool handleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+    void copyMouseState(std::int32_t* position, std::int32_t* delta, float* wheel,
+                        std::uint8_t* down, std::uint8_t* pressed,
+                        std::uint8_t* released) const noexcept {
+        getActiveContext().copyMouseState(position, delta, wheel, down, pressed, released);
+    }
 
-    bool isKeyDown(int virtualKey) const noexcept;
-    bool isKeyPressed(int virtualKey) const noexcept;  // 本帧刚按下
-    bool isKeyReleased(int virtualKey) const noexcept; // 本帧刚松开
+    // 每次 beginFrame 自增（进程内跨上下文单调递增）；用于帧内快照复用。
+    std::uint64_t getFrameCounter() const noexcept {return getActiveContext().getFrameCounter();}
 
-    bool isMouseDown(MouseButton button) const noexcept;
-    bool isMousePressed(MouseButton button) const noexcept;
-    bool isMouseReleased(MouseButton button) const noexcept;
+    bool handleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+        return getActiveContext().handleMessage(hwnd, msg, wParam, lParam);
+    }
 
-    int   getMouseX()       const noexcept {return MouseX;}
-    int   getMouseY()       const noexcept {return MouseY;}
-    int   getMouseDeltaX()  const noexcept {return MouseDeltaX;}
-    int   getMouseDeltaY()  const noexcept {return MouseDeltaY;}
+    bool isKeyDown(int virtualKey) const noexcept {return getActiveContext().isKeyDown(virtualKey);}
+    bool isKeyPressed(int virtualKey) const noexcept {return getActiveContext().isKeyPressed(virtualKey);}
+    bool isKeyReleased(int virtualKey) const noexcept {return getActiveContext().isKeyReleased(virtualKey);}
 
-    // 滚轮增量，单位为“格”（WHEEL_DELTA = 1 格），正数向上滚。
-    float getWheelDelta()   const noexcept {return WheelDelta;}
+    bool isMouseDown(MouseButton button) const noexcept {return getActiveContext().isMouseDown(button);}
+    bool isMousePressed(MouseButton button) const noexcept {return getActiveContext().isMousePressed(button);}
+    bool isMouseReleased(MouseButton button) const noexcept {return getActiveContext().isMouseReleased(button);}
 
-    // 本帧通过 WM_CHAR 收到的字符（已过滤控制字符），适合文本框类 UI。
-    const std::wstring& getTextInput() const noexcept {return TextInput;}
+    int   getMouseX()       const noexcept {return getActiveContext().getMouseX();}
+    int   getMouseY()       const noexcept {return getActiveContext().getMouseY();}
+    int   getMouseDeltaX()  const noexcept {return getActiveContext().getMouseDeltaX();}
+    int   getMouseDeltaY()  const noexcept {return getActiveContext().getMouseDeltaY();}
+    float getWheelDelta()   const noexcept {return getActiveContext().getWheelDelta();}
 
-    void setCursorVisible(bool visible) noexcept;
-    bool isCursorVisible() const noexcept {return CursorVisible;}
+    const std::wstring& getTextInput() const noexcept {return getActiveContext().getTextInput();}
 
-    // 锁定鼠标：隐藏光标、限制在客户区并不断回中，
-    // 此时 getMouseDeltaX/Y 即相对位移，适合第一人称视角或拖拽操作。
-    void setCursorLocked(bool locked) noexcept;
-    bool isCursorLocked() const noexcept {return CursorLocked;}
+    void setCursorVisible(bool visible) noexcept {getActiveContext().setCursorVisible(visible);}
+    bool isCursorVisible() const noexcept {return getActiveContext().isCursorVisible();}
 
-    HWND getWindow() const noexcept {return BoundWindow;}
+    void setCursorLocked(bool locked) noexcept {getActiveContext().setCursorLocked(locked);}
+    bool isCursorLocked() const noexcept {return getActiveContext().isCursorLocked();}
+
+    HWND getWindow() const noexcept {return getActiveContext().getWindow();}
 
 private:
     Input() = default;
 
-    void releaseAll(bool notifyReleases = false) noexcept;
-    void setMouseState(MouseButton button, bool down) noexcept;
-    void updateClientCenter() noexcept;
-    void recenterCursor() noexcept;
-    void applyCursorLock() noexcept;
-    void releaseCursorClip() noexcept;
-    void pollGamepads() noexcept;
+    InputContext  DefaultContext;
+    InputContext* ActiveContext = nullptr;
+};
 
-    static constexpr std::size_t kKeyCount   = 256;
-    static constexpr std::size_t kMouseCount = static_cast<std::size_t>(MouseButton::Count);
+// RAII 活动上下文切换：离开作用域时恢复切换前的上下文。
+class InputContextScope {
+public:
+    explicit InputContextScope(InputContext& context) noexcept
+        : Manager(Input::instance()),
+          Previous(Manager.getActiveContext()) {
+        Manager.setActiveContext(&context);
+    }
 
-    HWND BoundWindow    = nullptr;
-    bool CursorVisible  = true;
-    bool CursorLocked   = false;
-    bool CursorCenterValid = false;
-    int CursorCenterX = 0;
-    int CursorCenterY = 0;
+    ~InputContextScope() noexcept {
+        Manager.setActiveContext(&Previous);
+    }
 
-    std::array<bool, kKeyCount> KeyDown{};
-    std::array<bool, kKeyCount> KeyPressed{};
-    std::array<bool, kKeyCount> KeyReleased{};
+    InputContextScope(const InputContextScope&)            = delete;
+    InputContextScope& operator=(const InputContextScope&) = delete;
 
-    std::array<bool, kMouseCount> MouseDown{};
-    std::array<bool, kMouseCount> MousePressed{};
-    std::array<bool, kMouseCount> MouseReleased{};
-
-    int   MouseX      = 0;
-    int   MouseY      = 0;
-    int   MouseDeltaX = 0;
-    int   MouseDeltaY = 0;
-    float WheelDelta  = 0.0f;
-    std::uint64_t FrameCounter = 0;
-
-    std::wstring TextInput;
-
-    HMODULE XInputModule = nullptr;
-    bool XInputResolved = false;
-    using XInputGetStateFn = DWORD (WINAPI*)(DWORD, XINPUT_STATE*);
-    XInputGetStateFn XInputGetState = nullptr;
-    std::array<std::uint8_t, 4> GamepadConnected{};
-    std::array<std::uint16_t, 4> GamepadButtons{};
-    std::array<std::uint8_t, 8> GamepadTriggers{};
-    std::array<std::int16_t, 16> GamepadAxes{};
+private:
+    Input&        Manager;
+    InputContext& Previous;
 };
 
 } // namespace G2E

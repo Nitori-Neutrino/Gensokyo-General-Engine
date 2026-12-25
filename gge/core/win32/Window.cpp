@@ -58,8 +58,7 @@ Window::~Window() {
     }
 
     if(ClassRegistered && Instance) {
-        UnregisterClassW(kClassName, Instance);
-        ClassRegistered = false;
+        if(UnregisterClassW(kClassName, Instance)) ClassRegistered = false;
     }
 }
 
@@ -184,9 +183,8 @@ HRESULT Window::Create(HINSTANCE hInst, std::uint16_t clientWidth, std::uint16_t
 }
 
 bool Window::ProcessMsg() {
-    // 每帧泵消息前开启新的输入帧：清空上一帧的边沿状态与累积量。
-    Input::instance().beginFrame();
-
+    // 消息泵只负责收集输入；边沿状态保留到下一个逻辑步消费后由 RunFrame 清理，
+    // 这样本次迭代没有逻辑步（FPS > TPS 或等待消息被提前唤醒）时不会丢掉按键 / 文本输入。
     MSG msg{};
 
     while(PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
@@ -200,8 +198,12 @@ bool Window::ProcessMsg() {
 }
 
 HRESULT Window::RunFrame(const FrameSchedule& frame) {
-    for(std::uint32_t step = 0; step < frame.logicSteps; ++step)
+    for(std::uint32_t step = 0; step < frame.logicSteps; ++step) {
         onUpdate(frame.fixedDeltaSeconds);
+        // 每个逻辑步消费完边沿后开启下一个输入帧；没有逻辑步时（例如高刷新率下的
+        // 纯渲染帧）不清理，输入事件会累积到下一个逻辑步被消费。
+        Input::instance().beginFrame();
+    }
 
     return frame.render ? onRender(frame.interpolationAlpha) : S_FALSE;
 }
@@ -365,11 +367,16 @@ HRESULT Window::setTitle(const wchar_t* title) {
 
 HRESULT Window::applyMode(WindowMode mode, DWORD style, DWORD exStyle, const RECT& rect) {
     SwitchingMode = true;
+    const WindowMode previousMode = CurrentMode;
+    // 先更新目标模式：SetWindowPos 会同步派发 WM_SIZE，
+    // 回调（onResize）里读到的 currentWindowMode 应与本次请求一致。
+    CurrentMode = mode;
 
     SetLastError(0);
     const LONG_PTR previousStyle = SetWindowLongPtrW(Handle, GWL_STYLE, static_cast<LONG_PTR>(style));
     if(previousStyle == 0 && GetLastError() != 0) {
         const DWORD err = GetLastError();
+        CurrentMode = previousMode;
         SwitchingMode = false;
         return win32ErrorToHresult(err);
     }
@@ -379,6 +386,7 @@ HRESULT Window::applyMode(WindowMode mode, DWORD style, DWORD exStyle, const REC
     if(previousExStyle == 0 && GetLastError() != 0) {
         const DWORD err = GetLastError();
         SetWindowLongPtrW(Handle, GWL_STYLE, previousStyle);
+        CurrentMode = previousMode;
         SwitchingMode = false;
         return win32ErrorToHresult(err);
     }
@@ -394,6 +402,7 @@ HRESULT Window::applyMode(WindowMode mode, DWORD style, DWORD exStyle, const REC
         const DWORD err = GetLastError();
         SetWindowLongPtrW(Handle, GWL_STYLE, previousStyle);
         SetWindowLongPtrW(Handle, GWL_EXSTYLE, previousExStyle);
+        CurrentMode = previousMode;
         SwitchingMode = false;
         return win32ErrorToHresult(err);
     }
@@ -412,8 +421,10 @@ bool Window::resizeRenderer(std::uint32_t width, std::uint32_t height) {
     if(width == 0 || height == 0) return false;
 
     if(Backend == RenderBackend::Direct3D11) {
-        // 尺寸没变时不重建交换链（WM_SIZE 可能因为样式变化等原因重复触发）。
-        if(D3DRenderer.getWidth() == width && D3DRenderer.getHeight() == height) return true;
+        // 尺寸没变且渲染器就绪时不重建交换链（WM_SIZE 可能因为样式变化等原因重复触发）；
+        // 若上次 Resize 失败导致视图缺失，即使尺寸相同也要重新尝试恢复。
+        if(D3DRenderer.isReady() && D3DRenderer.getWidth() == width && D3DRenderer.getHeight() == height)
+            return true;
         const HRESULT hr = D3DRenderer.Resize(width, height);
         return SUCCEEDED(hr);
     }

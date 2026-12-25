@@ -3,6 +3,10 @@
 #pragma once
 
 #include "Swapchain.h"
+#include "GpuResource.h"
+#include "GpuProfiler.h"
+#include "FrameTimeStats.h"
+#include "PipelineStateCache.h"
 #include "interface/Camera.h"
 
 #include <dwrite.h>
@@ -16,14 +20,14 @@ namespace G2E {
 class Render {
 public:
     Render()          = default;
-    virtual ~Render() = default;
+    virtual ~Render();
 
     Render(const Render&)            = delete;
     Render& operator=(const Render&) = delete;
     Render(Render&&)                 = delete; // 交换链回调持有 this，禁止移动
     Render& operator=(Render&&)      = delete;
 
-    [[nodiscard]] HRESULT Init(ID3D11Device*, HWND);
+    [[nodiscard]] HRESULT Init(ID3D11Device*, HWND, std::uint32_t deviceGeneration = 0);
     virtual void          Release() noexcept;
 
     // 只释放后台缓冲相关资源（RTV / DSV），供 ResizeBuffers 之前使用。
@@ -46,16 +50,27 @@ public:
     [[nodiscard]] bool isVSyncEnabled() const noexcept {return VSyncEnabled;}
 
     // ----------------------------------------------------------------
-    // GPU 计时：D3D11 timestamp query 在 BeginFrame / EndFrame 自动成对记录，
-    // 异步回收至少延迟一帧，不阻塞 CPU。getGpuFrameTimeMs 返回最近一次
-    // 已完成的测量值（毫秒）；尚未就绪或驱动不支持时返回 -1。
+    // GPU 计时已拆分到独立的 GpuProfiler（持有 timestamp / disjoint query
+    // 环形槽位与异步回收逻辑）；以下接口保留为兼容转发入口。
     // ----------------------------------------------------------------
-    [[nodiscard]] bool   isGpuTimerAvailable() const noexcept {return GpuTimerAvailable;}
+    [[nodiscard]] GpuProfiler&       getGpuProfiler()       noexcept {return Profiler;}
+    [[nodiscard]] const GpuProfiler& getGpuProfiler() const noexcept {return Profiler;}
+    // 管线状态缓存：Render 默认状态与 Render2D 批处理状态共用同一实例。
+    [[nodiscard]] PipelineStateCache&       getPipelineStateCache()       noexcept {return PipelineStates;}
+    [[nodiscard]] const PipelineStateCache& getPipelineStateCache() const noexcept {return PipelineStates;}
+    [[nodiscard]] bool   isGpuTimerAvailable() const noexcept {return Profiler.isAvailable();}
     [[nodiscard]] double getGpuFrameTimeMs() noexcept;
-    // GPU 计时开关：关闭后 BeginFrame/EndFrame 不再发出 timestamp/disjoint query，
-    // 也不需要统计时省掉每帧固定开销。
-    void SetGpuTimerEnabled(bool enabled) noexcept {GpuTimerEnabled = enabled;}
-    [[nodiscard]] bool isGpuTimerEnabled() const noexcept {return GpuTimerEnabled;}
+    void SetGpuTimerEnabled(bool enabled) noexcept {Profiler.SetEnabled(enabled);}
+    [[nodiscard]] bool isGpuTimerEnabled() const noexcept {return Profiler.isEnabled();}
+
+    // ----------------------------------------------------------------
+    // CPU / GPU 帧耗时统计（毫秒）：
+    //   CPU = Render::BeginFrame 开始到 EndFrame 调用 Present 之前的 CPU 耗时
+    //         （含 Render2D 的绘制提交，不含 Present / 帧间等待）；
+    //   GPU = GpuProfiler 最近一次完成的 timestamp 样本（异步，可能落后 1~n 帧）。
+    // ----------------------------------------------------------------
+    [[nodiscard]] const FrameTimeStats& GetFrameTimeStats() const noexcept {return FrameTimes.GetStats();}
+    void ResetFrameTimeStats() noexcept {FrameTimes.Reset();}
     [[nodiscard]] HRESULT SetDepthStencilState(ID3D11DepthStencilState*, UINT stencilRef = 0);
     [[nodiscard]] HRESULT SetRasterizerState(ID3D11RasterizerState*);
     [[nodiscard]] HRESULT SetCameraViewport(const Camera* camera);
@@ -126,28 +141,24 @@ public:
     bool isReady()   const noexcept {return RenderDevice && RenderContext && RTV;}
     bool isInFrame() const noexcept {return InFrame;}
 
+    // 当前资源所属的设备代次（由 Renderer 在 Init / 完整恢复时写入）。
+    [[nodiscard]] std::uint32_t getResourceGeneration() const noexcept {return ResourceGeneration;}
+    // GPU 资源生命周期快照；Render2D 会覆写并补充 D2D / 缓存 / 批处理资源。
+    [[nodiscard]] virtual GpuResourceStats GetGpuResourceStats() const noexcept;
+
 protected:
     // 由交换链的 Resize 回调驱动：释放 / 重建后台缓冲视图，派生类可扩展。
     virtual bool    ShouldClearDepthOnBeginFrame() const noexcept {return true;}
     virtual void    ReleaseBackBufferViews() noexcept;
     virtual HRESULT CreateBackBufferViews();
     virtual HRESULT SetupFramePipeline();
+    // 设备丢失通知：帧流程检测到设备移除 / D2D 目标重建错误时调用。
+    // 默认无操作；Renderer 覆写后把状态写入 Device，并在下一次 BeginFrame 重建整条设备链。
+    virtual void    OnDeviceLost(HRESULT /*reason*/) noexcept {}
 
 private:
     [[nodiscard]] HRESULT EnsureTextFactory();
     [[nodiscard]] HRESULT CreateDefaultPipelineStates();
-    [[nodiscard]] HRESULT CreateGpuTimerQueries();
-    void                 BeginGpuTimer() noexcept;
-    void                 EndGpuTimer() noexcept;
-    void                 PollGpuTimers() noexcept;
-
-    static constexpr std::uint32_t kGpuTimerFrameCount = 4;
-    struct GpuTimerFrame {
-        ComPtr<ID3D11Query> disjoint;
-        ComPtr<ID3D11Query> start;
-        ComPtr<ID3D11Query> end;
-        bool                inFlight = false;
-    };
 
     Swapchain SwapChain;
 
@@ -167,14 +178,14 @@ private:
     // 默认清屏色：偏暗的蓝紫色，方便区分"没画东西"和"没出场"
     float ClearColor[4] = {0.05f, 0.05f, 0.08f, 1.0f};
     bool  InFrame = false;
+    std::uint32_t ResourceGeneration = 0;
 
-    GpuTimerFrame GpuTimers[kGpuTimerFrameCount];
-    std::uint32_t GpuTimerIndex   = 0;
-    bool          GpuTimerAvailable = false;
-    bool          GpuTimerStarted    = false;
-    bool          GpuTimerEnabled    = true;
-    bool          VSyncEnabled       = true;
-    double        LastGpuFrameTimeMs = -1.0;
+    GpuProfiler        Profiler;
+    FrameTimeTracker   FrameTimes;
+    double             FrameStartSeconds = 0.0;
+    bool               FrameTimingActive = false;
+    PipelineStateCache PipelineStates;
+    bool               VSyncEnabled = true;
 };
 }
 #endif

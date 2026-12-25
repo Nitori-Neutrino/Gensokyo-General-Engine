@@ -3,15 +3,20 @@
 #pragma once
 
 #include "object/Object.h"
+#include "object/Transform2D.h"
+#include "object/DirtyTransform.h"
 #include "assets/Texture.h"
 #include "assets/TextureView.h"
 
 #include <DirectXMath.h>
 
 #include <cstdint>
+#include <string>
 #include <utility>
 
 namespace G2E {
+class TextureAtlas;
+
 // 矩形：帧 / 源区域使用纹理像素坐标，目标区域使用世界坐标。
 struct SpriteRect {
     float x      = 0.0f;
@@ -35,15 +40,23 @@ public:
     [[nodiscard]] bool hasTexture() const noexcept {return Image.isValid();}
     [[nodiscard]] const BitmapData& getTexture() const noexcept {return Image.getBitmapData();}
     [[nodiscard]] const Texture&    getTextureResource() const noexcept {return Image;}
+    [[nodiscard]] Texture&          getTextureResource() noexcept {return Image;}
     [[nodiscard]] std::uint64_t getTextureStorageID() const noexcept {return Image.getBitmapData().getStorageID();}
 
-    // 每次 setTexture / clearTexture 自增，渲染器据此判断是否需要重新上传纹理。
-    [[nodiscard]] std::uint64_t getTextureRevision() const noexcept {return TextureRevision;}
+    // 纹理修订号直接来自共享的 Texture 状态：替换 / 清空 / markTextureDirty /
+    // Texture 的修改接口（modify / assign / clear / markDirty）都会使其变化，
+    // 渲染器据此判断是否需要重新上传纹理。
+    [[nodiscard]] std::uint64_t getTextureRevision() const noexcept {return Image.getRevision();}
+    // 标记当前纹理内容已被修改（例如通过可写 BitmapData 改过像素），返回新 revision。
+    [[nodiscard]] std::uint64_t markTextureDirty() {return Image.markDirty();}
 
     // 设置纹理并同步把尺寸设为纹理像素尺寸、重置帧；纹理非法时返回 false 且保持原状。
     bool setTexture(BitmapData texture);
     bool setTexture(Texture texture);
     void clearTexture() noexcept;
+    // 从已构建的 TextureAtlas 绑定共享纹理，并把帧与尺寸设为该条目区域；
+    // 图集未构建 / 条目不存在时返回 false 且保持原状。
+    bool setTextureFromAtlas(const TextureAtlas& atlas, const std::string& name);
 
     // ------------------------------------------------------------------
     // 精灵表帧（纹理内的像素矩形；宽或高为 0 表示整张纹理）
@@ -138,6 +151,20 @@ public:
     // 世界坐标下的锚点 / 缩放 / 旋转中心（与当前缩放无关）。
     [[nodiscard]] DirectX::XMFLOAT2 getOriginPoint() const noexcept;
 
+    // 精灵局部变换：围绕锚点的翻转与旋转（不含位置、缩放后的目标矩形以及相机变换）。
+    // 渲染器（D2D 单精灵路径与 GPU 批处理路径）直接复用它，保证两条路径一致。
+    //
+    // 使用 DirtyTransform 缓存：锚点（位置/尺寸/锚点）、角度与翻转不变时直接
+    // 返回缓存的矩阵（不重复计算三角函数），参数变化后首次访问才重建。
+    [[nodiscard]] const Transform2D& getLocalTransform() const noexcept;
+    // 局部变换缓存诊断：实际重建次数与版本号（每次重建 / Assign 自增）。
+    [[nodiscard]] std::uint64_t getLocalTransformRebuildCount() const noexcept {
+        return LocalTransformState.getRebuildCount();
+    }
+    [[nodiscard]] std::uint64_t getLocalTransformRevision() const noexcept {
+        return LocalTransformState.getRevision();
+    }
+
     // 纹理像素坐标下的绘制区域；未设置帧时返回整张纹理。
     [[nodiscard]] SpriteRect getSourceRect() const noexcept;
 
@@ -147,8 +174,7 @@ public:
 private:
     Texture Image;
 
-    SpriteRect    Frame{};
-    std::uint64_t TextureRevision = 0;
+    SpriteRect Frame{};
 
     float ScaleX  = 1.0f;
     float ScaleY  = 1.0f;
@@ -173,6 +199,9 @@ private:
 
     bool FlipX = false;
     bool FlipY = false;
+
+    // 局部变换脏标记缓存：参数由 getLocalTransform 在每次访问时同步（值比较）。
+    mutable DirtyTransform LocalTransformState;
 };
 }
 #endif

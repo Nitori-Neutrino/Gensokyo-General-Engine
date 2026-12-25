@@ -55,6 +55,7 @@ void GameState::draw(Render2D& renderer) {
 void GameState::add(std::unique_ptr<GameObject> child) {
     if(child) {
         compactMembers();
+        child->Owner = this;
         Members.push_back(std::move(child));
     }
 }
@@ -68,7 +69,7 @@ void GameState::removeMany(GameObject* const* children, std::size_t count) noexc
 
     for(std::size_t i = 0; i < count; ++i) {
         GameObject* child = children[i];
-        if(child == nullptr) continue;
+        if(child == nullptr || child->Owner != this) continue;
 
         child->kill();
         if(child->isRemovalRequested()) continue;
@@ -80,7 +81,7 @@ void GameState::removeMany(GameObject* const* children, std::size_t count) noexc
         MembersDirty = true;
     }
 
-    if(Iterating || PendingRemoval.empty()) return;
+    if(Iterating || DestroyDepth != 0 || PendingRemoval.empty()) return;
 
     // 帧外删除保持“立即触发 onDestroy”的语义；
     // 成员数组的压缩推迟到下一次访问 / 帧边界，连续删除是 O(n + k) 而不是逐次 O(n)。
@@ -89,18 +90,21 @@ void GameState::removeMany(GameObject* const* children, std::size_t count) noexc
 
 void GameState::clear() noexcept {
     abi::HandleInvalidationBatch invalidationBatch;
-    // 回调中可能再次登记删除：先暂停立即删除 / 压缩，循环结束后统一清理。
+    // 回调中可能再次登记删除 / 添加成员：先把成员数组整体移出，再逐个销毁，
+    // 避免回调里 add() 重分配正在遍历的 Members。
     const bool wasIterating = Iterating;
     Iterating = true;
-    for(auto& member : Members) {
-        if(member && !member->isDestroyed()) {
-            member->destroy();
-        }
-    }
-    Iterating = wasIterating;
+    auto members = std::move(Members);
     Members.clear();
     PendingRemoval.clear();
     MembersDirty = false;
+    for(auto& member : members) {
+        if(member) {
+            member->Owner = nullptr;
+            if(!member->isDestroyed()) member->destroy();
+        }
+    }
+    Iterating = wasIterating;
 }
 
 GameObject* GameState::getMember(std::size_t index) noexcept {
@@ -120,18 +124,20 @@ void GameState::destroy() noexcept {
 
     onDestroy();
 
-    // 与 clear() 同理：回调里的删除请求只登记，避免在遍历 Members 时搬移数组。
+    // 与 clear() 同理：先整体移出成员数组，回调里 add() 也不会使遍历失效。
     const bool wasIterating = Iterating;
     Iterating = true;
-    for(auto& member : Members) {
-        if(member && !member->isDestroyed()) {
-            member->destroy();
-        }
-    }
-    Iterating = wasIterating;
+    auto members = std::move(Members);
     Members.clear();
     PendingRemoval.clear();
     MembersDirty = false;
+    for(auto& member : members) {
+        if(member) {
+            member->Owner = nullptr;
+            if(!member->isDestroyed()) member->destroy();
+        }
+    }
+    Iterating = wasIterating;
 }
 
 void GameState::destroyPending() noexcept {
@@ -143,9 +149,9 @@ void GameState::destroyPending() noexcept {
     ++DestroyDepth;
     for(std::size_t index = 0; index < PendingRemoval.size(); ++index) {
         GameObject* child = PendingRemoval[index];
-        if(child != nullptr && !child->isDestroyed()) {
-            // 先显式 destroy()，保证 onDestroy() 在对象仍然完整时被调用。
-            child->destroy();
+        if(child != nullptr) {
+            if(!child->isDestroyed()) child->destroy();
+            if(child->Owner == this) child->Owner = nullptr;
         }
     }
     PendingRemoval.clear();

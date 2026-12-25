@@ -32,11 +32,12 @@ public:
     virtual void draw(Render2D& renderer) { (void)renderer; }
 
     // 最终实现：派生类把释放逻辑放在 onDestroy()，避免忘记调用基类。
+    // 先把状态置为已销毁，回调重入 destroy() 时不会重复触发 onDestroy()。
     void destroy() noexcept final {
         if(Destroyed) return;
         Exists = false;
-        onDestroy();
         Destroyed = true;
+        onDestroy();
     }
     [[nodiscard]] bool isDestroyed() const noexcept final {return Destroyed;}
 
@@ -63,6 +64,7 @@ private:
     bool Exists           = true;
     bool Destroyed        = false;
     bool RemovalRequested = false;
+    GameState* Owner      = nullptr;
 };
 }
 #endif

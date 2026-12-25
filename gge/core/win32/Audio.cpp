@@ -1,5 +1,9 @@
 #include "win32/Audio.h"
 
+// 只取声明；实现由 library/stb_vorbis.c 单独编译（保持上游文件原样）。
+#define STB_VORBIS_HEADER_ONLY
+#include "library/stb_vorbis.c"
+
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -185,6 +189,86 @@ bool decodeWav(std::vector<std::uint8_t>&& bytes, AudioClip& clip) {
     return true;
 }
 
+// 使用 stb_vorbis 解码 Ogg Vorbis 为交错 16 位 PCM（与 16 位 WAV 共用混音快路径）。
+// 尾页 granule position 给出的总帧数可信时一次性分配并解码；否则退回 4K 帧分块追加。
+bool decodeOgg(const std::vector<std::uint8_t>& bytes, AudioClip& clip) {
+    if(bytes.size() < 4 || bytes.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)()) ||
+       std::memcmp(bytes.data(), "OggS", 4) != 0) {
+        return false;
+    }
+
+    int error = 0;
+    stb_vorbis* decoder =
+        stb_vorbis_open_memory(bytes.data(), static_cast<int>(bytes.size()), &error, nullptr);
+    if(decoder == nullptr) return false;
+
+    const stb_vorbis_info info = stb_vorbis_get_info(decoder);
+    const int channels = info.channels;
+    const std::uint32_t sampleRate = info.sample_rate;
+    if(channels <= 0 || sampleRate == 0) {
+        stb_vorbis_close(decoder);
+        return false;
+    }
+
+    // 单次 API 调用的采样数受 int 与 size_t 限制，超过时走分块路径。
+    const stb_vorbis_int64 declaredFrames = stb_vorbis_stream_length_in_samples64(decoder);
+    const std::uint64_t sampleLimit =
+        (std::numeric_limits<std::size_t>::max)() / sizeof(std::int16_t);
+    const std::uint64_t singleShotFrameLimit =
+        (std::min<std::uint64_t>)(static_cast<std::uint64_t>((std::numeric_limits<int>::max)()), sampleLimit) /
+        static_cast<std::uint64_t>(channels);
+
+    std::uint64_t decodedFrames = 0;
+    if(declaredFrames > 0 && static_cast<std::uint64_t>(declaredFrames) <= singleShotFrameLimit) {
+        const std::size_t totalFrames = static_cast<std::size_t>(declaredFrames);
+        const std::size_t totalSamples = totalFrames * static_cast<std::size_t>(channels);
+        clip.pcm16.resize(totalSamples * sizeof(std::int16_t));
+        const int frames = stb_vorbis_get_samples_short_interleaved(
+            decoder, channels, reinterpret_cast<short*>(clip.pcm16.data()), static_cast<int>(totalSamples));
+        if(frames > 0) decodedFrames = static_cast<std::uint64_t>(frames);
+        clip.pcm16.resize(static_cast<std::size_t>(decodedFrames) * static_cast<std::size_t>(channels) *
+                          sizeof(std::int16_t));
+    } else {
+        constexpr int kChunkFrames = 4096;
+        std::vector<short> chunk(static_cast<std::size_t>(kChunkFrames) * static_cast<std::size_t>(channels));
+        while(true) {
+            const int frames = stb_vorbis_get_samples_short_interleaved(
+                decoder, channels, chunk.data(), static_cast<int>(chunk.size()));
+            if(frames <= 0) break;
+            const std::size_t addedBytes =
+                static_cast<std::size_t>(frames) * static_cast<std::size_t>(channels) * sizeof(std::int16_t);
+            const std::size_t offset = clip.pcm16.size();
+            clip.pcm16.resize(offset + addedBytes);
+            std::memcpy(clip.pcm16.data() + offset, chunk.data(), addedBytes);
+            decodedFrames += static_cast<std::uint64_t>(frames);
+            if(frames < kChunkFrames) break;
+        }
+    }
+
+    stb_vorbis_close(decoder);
+
+    if(decodedFrames == 0) {
+        clip.pcm16.clear();
+        return false;
+    }
+
+    clip.channels = static_cast<std::uint32_t>(channels);
+    clip.sampleRate = sampleRate;
+    return true;
+}
+
+// 按文件头自动识别容器：RIFF/WAVE 走 WAV 解码，OggS 走 Ogg Vorbis 解码。
+bool decodeAudio(std::vector<std::uint8_t>&& bytes, AudioClip& clip) {
+    if(bytes.size() >= 12 && std::memcmp(bytes.data(), "RIFF", 4) == 0 &&
+       std::memcmp(bytes.data() + 8, "WAVE", 4) == 0) {
+        return decodeWav(std::move(bytes), clip);
+    }
+    if(bytes.size() >= 4 && std::memcmp(bytes.data(), "OggS", 4) == 0) {
+        return decodeOgg(bytes, clip);
+    }
+    return false;
+}
+
 // 循环回跳：越过 endFrame 后回到 loopStartFrame，保留溢出的小数帧。
 double wrapLoopCursor(double cursor, double endFrame, double loopStartFrame) noexcept {
     const double start = std::max(0.0, std::min(loopStartFrame, endFrame));
@@ -201,6 +285,7 @@ AudioSource::AudioSource(std::shared_ptr<AudioClip> clip) noexcept : clip(std::m
 
 void AudioSource::play() noexcept {
     if(!clip) return;
+    std::lock_guard<std::mutex> lock(stateMutex);
     if(cursorFrames.load(std::memory_order_relaxed) >= static_cast<double>(clip->frameCount())) {
         cursorFrames.store(0.0, std::memory_order_relaxed);
     }
@@ -210,11 +295,13 @@ void AudioSource::play() noexcept {
 }
 
 void AudioSource::pause() noexcept {
+    std::lock_guard<std::mutex> lock(stateMutex);
     playing.store(false, std::memory_order_release);
     paused.store(true, std::memory_order_release);
 }
 
 void AudioSource::stop() noexcept {
+    std::lock_guard<std::mutex> lock(stateMutex);
     playing.store(false, std::memory_order_release);
     paused.store(false, std::memory_order_release);
     finished.store(false, std::memory_order_release);
@@ -222,14 +309,15 @@ void AudioSource::stop() noexcept {
 }
 
 void AudioSource::seek(double seconds) noexcept {
-    if(!clip || clip->sampleRate == 0) return;
+    if(!clip || clip->sampleRate == 0 || !std::isfinite(seconds)) return;
+    std::lock_guard<std::mutex> lock(stateMutex);
     const double frames = seconds * clip->sampleRate;
     const double limit  = static_cast<double>(clip->frameCount());
     cursorFrames.store(std::max(0.0, std::min(frames, limit)), std::memory_order_release);
 }
 
 void AudioSource::setLoopStart(double seconds) noexcept {
-    if(!clip || clip->sampleRate == 0) {
+    if(!clip || clip->sampleRate == 0 || !std::isfinite(seconds)) {
         loopStartFrame.store(0.0, std::memory_order_relaxed);
         return;
     }
@@ -240,7 +328,13 @@ void AudioSource::setLoopStart(double seconds) noexcept {
 
 double AudioSource::positionSeconds() const noexcept {
     if(!clip || clip->sampleRate == 0) return 0.0;
+    std::lock_guard<std::mutex> lock(stateMutex);
     return cursorFrames.load(std::memory_order_relaxed) / clip->sampleRate;
+}
+
+bool AudioSource::consumeFinished() noexcept {
+    std::lock_guard<std::mutex> lock(stateMutex);
+    return finished.exchange(false);
 }
 
 double AudioSource::durationSeconds() const noexcept {
@@ -271,11 +365,6 @@ bool AudioEngine::initialize() {
 }
 
 void AudioEngine::shutdown() {
-    if(!initialized && audioClient == nullptr) {
-        initialized = false;
-        return;
-    }
-
     shutdownDevice();
     initialized = false;
 }
@@ -289,7 +378,7 @@ float AudioEngine::getMasterVolume() const noexcept {
     return masterVolume.load(std::memory_order_relaxed);
 }
 
-std::shared_ptr<AudioClip> AudioEngine::loadWav(const std::string& path) {
+std::shared_ptr<AudioClip> AudioEngine::loadAudio(const std::string& path) {
     if(path.empty()) return nullptr;
 
     {
@@ -302,39 +391,51 @@ std::shared_ptr<AudioClip> AudioEngine::loadWav(const std::string& path) {
     if(!readWholeFile(utf8ToWide(path), bytes)) return nullptr;
 
     auto clip = std::make_shared<AudioClip>();
-    if(!decodeWav(std::move(bytes), *clip)) return nullptr;
+    if(!decodeAudio(std::move(bytes), *clip)) return nullptr;
 
     {
         std::lock_guard<std::mutex> lock(clipMutex);
-        clipCache.emplace(path, clip);
+        // 并发加载同一路径：以先入缓存者为准，返回缓存里的那个 shared_ptr，
+        // 否则会返回一个不在缓存中的对象，后续按裸指针反查会失败。
+        auto [it, inserted] = clipCache.emplace(path, clip);
+        if(inserted) clipKeyByPtr.emplace(it->second.get(), path);
+        return it->second;
     }
-    return clip;
 }
 
-std::shared_ptr<AudioClip> AudioEngine::loadWavFromMemory(const std::uint8_t* data, std::size_t size) {
+std::shared_ptr<AudioClip> AudioEngine::loadAudioFromMemory(const std::uint8_t* data, std::size_t size) {
     if(data == nullptr || size == 0) return nullptr;
 
     std::vector<std::uint8_t> bytes(data, data + size);
     auto clip = std::make_shared<AudioClip>();
-    if(!decodeWav(std::move(bytes), *clip)) return nullptr;
+    if(!decodeAudio(std::move(bytes), *clip)) return nullptr;
 
     const auto id = nextMemoryClipId.fetch_add(1, std::memory_order_relaxed);
-    const std::string cacheKey = "\x01memory-wav:" + std::to_string(id);
+    const std::string cacheKey = "\x01memory-audio:" + std::to_string(id);
     {
         std::lock_guard<std::mutex> lock(clipMutex);
         clipCache.emplace(cacheKey, clip);
+        clipKeyByPtr.emplace(clip.get(), cacheKey);
     }
     return clip;
 }
 
 void AudioEngine::releaseClip(const AudioClip* clip) noexcept {
     if(clip == nullptr) return;
-    std::lock_guard<std::mutex> lock(clipMutex);
-    for(auto it = clipCache.begin(); it != clipCache.end();) {
-        if(it->second.get() == clip) {
-            it = clipCache.erase(it);
-        } else {
-            ++it;
+
+    // 在锁内只做映射摘除，把最后一个 shared_ptr 带到锁外释放，避免在持锁时
+    // 执行 AudioClip 析构（可能释放大块内存）。
+    std::shared_ptr<AudioClip> released;
+    {
+        std::lock_guard<std::mutex> lock(clipMutex);
+        const auto keyIt = clipKeyByPtr.find(clip);
+        if(keyIt != clipKeyByPtr.end()) {
+            const auto cacheIt = clipCache.find(keyIt->second);
+            if(cacheIt != clipCache.end() && cacheIt->second.get() == clip) {
+                released = std::move(cacheIt->second);
+                clipCache.erase(cacheIt);
+            }
+            clipKeyByPtr.erase(keyIt);
         }
     }
 }
@@ -353,11 +454,10 @@ std::shared_ptr<AudioSource> AudioEngine::createSource(const AudioClip* clip) {
     std::shared_ptr<AudioClip> shared;
     {
         std::lock_guard<std::mutex> lock(clipMutex);
-        for(const auto& entry : clipCache) {
-            if(entry.second.get() == clip) {
-                shared = entry.second;
-                break;
-            }
+        const auto keyIt = clipKeyByPtr.find(clip);
+        if(keyIt != clipKeyByPtr.end()) {
+            const auto cacheIt = clipCache.find(keyIt->second);
+            if(cacheIt != clipCache.end() && cacheIt->second.get() == clip) shared = cacheIt->second;
         }
     }
 
@@ -380,6 +480,13 @@ bool AudioEngine::initializeDevice() {
         std::lock_guard<std::mutex> lock(initMutex);
         initDone    = false;
         initSuccess = false;
+    }
+
+    if(shutdownEvent == nullptr) {
+        shutdownEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if(shutdownEvent == nullptr) return false;
+    } else {
+        ResetEvent(shutdownEvent);
     }
 
     running.store(true, std::memory_order_release);
@@ -492,8 +599,13 @@ void AudioEngine::releaseDevice() noexcept {
 
 void AudioEngine::shutdownDevice() {
     running.store(false, std::memory_order_release);
-    if(bufferEvent != nullptr) SetEvent(bufferEvent);
+    // 用独立的关闭事件唤醒音频线程；主线程不触碰音频线程拥有的 bufferEvent。
+    if(shutdownEvent != nullptr) SetEvent(shutdownEvent);
     if(audioThread.joinable()) audioThread.join();
+    if(shutdownEvent != nullptr) {
+        CloseHandle(shutdownEvent);
+        shutdownEvent = nullptr;
+    }
 
     bufferFrameCount = 0;
     mixChannels      = 0;
@@ -523,10 +635,13 @@ void AudioEngine::renderThread() {
 
     while(success && running.load(std::memory_order_acquire)) {
         if(audioClient == nullptr || bufferEvent == nullptr) {
-            // 设备失效后按固定间隔重试（分片睡眠，保证 shutdown 及时退出）。
+            // 设备失效后按固定间隔重试（分片等待关闭事件，保证 shutdown 及时退出）。
             bool retry = true;
             for(DWORD waited = 0; retry && waited < kDeviceRetryDelayMilliseconds; waited += kDeviceRetrySliceMilliseconds) {
-                Sleep(kDeviceRetrySliceMilliseconds);
+                if(WaitForSingleObject(shutdownEvent, kDeviceRetrySliceMilliseconds) == WAIT_OBJECT_0) {
+                    retry = false;
+                    break;
+                }
                 retry = running.load(std::memory_order_acquire);
             }
             if(!retry) break;
@@ -537,9 +652,11 @@ void AudioEngine::renderThread() {
             }
         }
 
-        const DWORD wait = WaitForSingleObject(bufferEvent, 100);
+        HANDLE waitHandles[2] = {shutdownEvent, bufferEvent};
+        const DWORD wait = WaitForMultipleObjects(2, waitHandles, FALSE, 100);
+        if(wait == WAIT_OBJECT_0) break; // shutdownEvent 已触发
         if(!running.load(std::memory_order_acquire)) break;
-        if(wait != WAIT_OBJECT_0) continue;
+        if(wait != WAIT_OBJECT_0 + 1) continue;
 
         UINT32 padding = 0;
         HRESULT hr = audioClient->GetCurrentPadding(&padding);
@@ -587,7 +704,6 @@ void AudioEngine::renderFrames(BYTE* output, std::uint32_t frames) {
 
     for(const auto& source : local) {
         if(!source || !source->clip) continue;
-        if(!source->playing.load(std::memory_order_relaxed)) continue;
 
         const AudioClip& clip = *source->clip;
         if(clip.channels == 0 || clip.sampleRate == 0 || clip.empty()) continue;
@@ -612,6 +728,11 @@ void AudioEngine::renderFrames(BYTE* output, std::uint32_t frames) {
         const double clipFrames = static_cast<double>(clip.frameCount());
         if(clipFrames <= 0.0) continue;
 
+        // 整个源的读取-混音-写回过程持有状态锁，与主线程 seek/stop/play 串行化，
+        // 避免音频线程用渲染前的旧游标/旧状态覆盖主线程的新请求。
+        std::lock_guard<std::mutex> stateLock(source->stateMutex);
+        if(!source->playing.load(std::memory_order_relaxed)) continue;
+
         const bool loop = source->loop.load(std::memory_order_relaxed);
         const double loopStartFrame = source->loopStartFrame.load(std::memory_order_relaxed);
 
@@ -624,8 +745,12 @@ void AudioEngine::renderFrames(BYTE* output, std::uint32_t frames) {
         }
 
         const double ratio = static_cast<double>(clip.sampleRate) / deviceRate;
-        const float volume = std::max(0.0f, std::min(1.0f, source->volume.load(std::memory_order_relaxed)));
-        const float pan    = std::max(-1.0f, std::min(1.0f, source->pan.load(std::memory_order_relaxed)));
+        float volume = source->volume.load(std::memory_order_relaxed);
+        if(!std::isfinite(volume)) volume = 1.0f;
+        volume = std::max(0.0f, std::min(1.0f, volume));
+        float pan = source->pan.load(std::memory_order_relaxed);
+        if(!std::isfinite(pan)) pan = 0.0f;
+        pan = std::max(-1.0f, std::min(1.0f, pan));
         const float leftGain  = master * volume * (pan <= 0.0f ? 1.0f : 1.0f - pan);
         const float rightGain = master * volume * (pan >= 0.0f ? 1.0f : 1.0f + pan);
 

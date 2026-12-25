@@ -3,6 +3,7 @@
 #pragma once
 
 #include "interface/Camera.h"
+#include "object/Transform2D.h"
 
 #include <DirectXMath.h>
 #include <intsafe.h>
@@ -10,17 +11,9 @@
 namespace G2E {
 class Camera2D final:public Camera {
 public:
-    // 世界坐标 -> 屏幕像素的 2x3 仿射矩阵（行向量约定，字段顺序与 D2D1_MATRIX_3X2_F 一致）：
-    //   screenX = worldX * m11 + worldY * m21 + m31
-    //   screenY = worldX * m12 + worldY * m22 + m32
-    struct ScreenTransform {
-        float m11 = 1.0f;
-        float m12 = 0.0f;
-        float m21 = 0.0f;
-        float m22 = 1.0f;
-        float m31 = 0.0f;
-        float m32 = 0.0f;
-    };
+    // 世界坐标 -> 屏幕像素的 2D 仿射变换（行向量约定，字段顺序与 D2D1_MATRIX_3X2_F 一致）。
+    // 保留 ScreenTransform 别名以兼容既有调用方。
+    using ScreenTransform = Transform2D;
 
     void destroy() override;
     void update(float deltaTime) override;

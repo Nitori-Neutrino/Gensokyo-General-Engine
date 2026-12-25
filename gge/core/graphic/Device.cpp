@@ -105,6 +105,8 @@ HRESULT Device::Init(D3D_DRIVER_TYPE DriverType,UINT Flags) {
 
     CurrentState = DeviceState::Ready;
     DeviceRemovedReason = S_OK;
+    LastRecreateResult = S_OK;
+    ++Generation;
 
     return S_OK;
 }
@@ -119,18 +121,45 @@ HRESULT Device::CreateDeviceContext2D(ID2D1DeviceContext** Context) const {
 }
 
 HRESULT Device::CheckDeviceStatus() {
-    if(!Device3D) return DXGI_ERROR_INVALID_CALL;
+    // 一旦进入 Lost / Failed，只能通过 Recreate 离开：不能用 GetDeviceRemovedReason
+    // 的 S_OK（例如仅 D2D 目标失效时）把状态错误地改回 Ready。
+    if(CurrentState == DeviceState::Lost) {
+        return FAILED(DeviceRemovedReason) ? DeviceRemovedReason : DXGI_ERROR_DEVICE_REMOVED;
+    }
+    if(CurrentState == DeviceState::Failed) {
+        return FAILED(LastRecreateResult) ? LastRecreateResult : E_FAIL;
+    }
+    if(!Device3D || CurrentState != DeviceState::Ready) return DXGI_ERROR_INVALID_CALL;
 
-    HRESULT hr = Device3D->GetDeviceRemovedReason();
+    const HRESULT hr = Device3D->GetDeviceRemovedReason();
     if(FAILED(hr)) {
-        DeviceRemovedReason = hr;
-        CurrentState = DeviceState::Lost;
-    } else {
-        DeviceRemovedReason = S_OK;
-        CurrentState = DeviceState::Ready;
+        static_cast<void>(MarkLost(hr));
+        return hr;
     }
 
-    return hr;
+    DeviceRemovedReason = S_OK;
+    return S_OK;
+}
+
+HRESULT Device::MarkLost(HRESULT reason) noexcept {
+    if(CurrentState == DeviceState::Ready) {
+        HRESULT effective = reason;
+        // D3D 设备自身能给出移除原因时以它为准（比 D2D 错误更具体）。
+        if(Device3D) {
+            const HRESULT removed = Device3D->GetDeviceRemovedReason();
+            if(FAILED(removed)) effective = removed;
+        }
+        if(!FAILED(effective)) effective = E_FAIL;
+        DeviceRemovedReason = effective;
+        CurrentState = DeviceState::Lost;
+        return DeviceRemovedReason;
+    }
+    if(CurrentState == DeviceState::Lost && FAILED(reason) && reason != D2DERR_RECREATE_TARGET &&
+       (DeviceRemovedReason == D2DERR_RECREATE_TARGET || !FAILED(DeviceRemovedReason))) {
+        // 先观察到 D2D 目标丢失、随后才收到 DXGI 设备移除时，升级为更具体的 DXGI 原因。
+        DeviceRemovedReason = reason;
+    }
+    return FAILED(DeviceRemovedReason) ? DeviceRemovedReason : E_FAIL;
 }
 
 void Device::Shutdown() noexcept {
@@ -146,13 +175,37 @@ void Device::Shutdown() noexcept {
     Desc = {};
 
     DeviceRemovedReason = S_OK;
+    LastRecreateResult = S_OK;
     CurrentState = DeviceState::Uninitialized;
 }
 
 HRESULT Device::Recreate() {
-    if(CurrentState != DeviceState::Lost) return E_UNEXPECTED;
+    const bool restartable =
+        CurrentState == DeviceState::Lost ||
+        CurrentState == DeviceState::Failed ||
+        (CurrentState == DeviceState::Uninitialized && Generation > 0);
+    if(!restartable) return E_UNEXPECTED;
+
+    const D3D_DRIVER_TYPE driverType = DriverType;
+    UINT flags = DeviceFlags;
+    const HRESULT lostReason = DeviceRemovedReason;
 
     Shutdown();
-    return Init(DriverType,DeviceFlags);
+
+    HRESULT hr = Init(driverType, flags);
+    if(FAILED(hr) && (flags & D3D11_CREATE_DEVICE_SINGLETHREADED) != 0) {
+        // 个别驱动 / 调试环境不支持 SINGLETHREADED：与首次初始化一样去掉后重试。
+        flags &= ~D3D11_CREATE_DEVICE_SINGLETHREADED;
+        hr = Init(driverType, flags);
+    }
+    if(FAILED(hr)) {
+        CurrentState = DeviceState::Failed;
+        DeviceRemovedReason = lostReason;
+        LastRecreateResult = hr;
+        return hr;
+    }
+
+    LastRecreateResult = S_OK;
+    return S_OK;
 }
 }

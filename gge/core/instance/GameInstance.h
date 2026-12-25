@@ -6,7 +6,10 @@
 #include "graphic/Renderer.h"
 #include "interface/IUpdatable.h"
 #include "game/StateManager.h"
+#include "ResourceManager.h"
 #include "GameLoop.h"
+#include "FrameTimeMonitor.h"
+#include "win32/FrameScheduler.h"
 
 #include <cstdint>
 #include <memory>
@@ -102,6 +105,14 @@ public:
     [[nodiscard]] float getMeasuredFPS() const noexcept {return Scheduler.getMeasuredFPS();}
     [[nodiscard]] std::uint64_t getFrameCount() const noexcept {return FrameCount;}
 
+    // CPU / GPU 帧耗时统计（毫秒）：
+    //   CPU = 主循环中一次完整渲染帧的 CPU 耗时（含逻辑更新与渲染提交，不含帧间等待）；
+    //   GPU = 渲染器 GpuProfiler 最近一次完成的 timestamp 样本（异步）。
+    [[nodiscard]] const FrameTimeStats& getFrameTimeStats() const noexcept {return FrameTimes.GetStats();}
+    void resetFrameTimeStats() noexcept {FrameTimes.Reset();}
+    // 调整统计滑动窗口容量（默认 120 帧；0 恢复默认，超过上限按上限钳制）。
+    void setFrameTimeStatsWindow(std::size_t frames) noexcept {FrameTimes.SetWindowFrames(frames);}
+
     [[nodiscard]] Window* getWindow() noexcept {return Window.get();}
     [[nodiscard]] const Window* getWindow() const noexcept {return Window.get();}
     [[nodiscard]] Renderer* getRenderer() noexcept {
@@ -112,6 +123,9 @@ public:
     }
     [[nodiscard]] StateManager* getStateManager() noexcept {return State.get();}
     [[nodiscard]] const StateManager* getStateManager() const noexcept {return State.get();}
+    // 核心资源管理器：在 Window 销毁前释放，避免资源继续引用已销毁的渲染设备。
+    [[nodiscard]] ResourceManager* getResourceManager() noexcept {return Resources.get();}
+    [[nodiscard]] const ResourceManager* getResourceManager() const noexcept {return Resources.get();}
     [[nodiscard]] GameState* getCurrentState() noexcept {
         return State ? State->getCurrentState() : nullptr;
     }
@@ -130,7 +144,11 @@ private:
 
     std::uint64_t FrameCount = 0;
 
+    FrameScheduler   Scheduler;
+    FrameTimeMonitor FrameTimes;
+
     std::unique_ptr<GameLoop> Loop;
+    std::unique_ptr<ResourceManager> Resources;
     std::unique_ptr<Window>       Window;
     std::unique_ptr<StateManager> State;
 };

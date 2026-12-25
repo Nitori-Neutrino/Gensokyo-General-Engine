@@ -86,26 +86,19 @@ void Camera2D::setClipPlane(float nearValue, float farValue) {
 
 const Camera2D::ScreenTransform& Camera2D::ensureScreenTransform() const noexcept {
     if(screenTransformDirty) {
-        float sine   = 0.0f;
-        float cosine = 1.0f;
-        DirectX::XMScalarSinCos(&sine, &cosine, rotation);
-
-        const float zCos = zoom * cosine;
-        const float zSin = zoom * sine;
-
         // 由 view * projection 推导的 2D 仿射变换：
         //   view = T(-position) * S(zoom) * R(rotation)
         //   projection = OrthographicOffCenterLH(0, w, 0, h)
-        //   屏幕 Y 与 NDC Y 方向相反，因此 m12 / m22 / m32 带负号。
-        ScreenTransform result;
-        result.m11 = zCos;
-        result.m12 = -zSin;
-        result.m21 = -zSin;
-        result.m22 = -zCos;
-        result.m31 = viewportX - (position.x * zCos - position.y * zSin);
-        result.m32 = viewportY + viewportHeight + (position.x * zSin + position.y * zCos);
+        //   屏幕 Y 与 NDC Y 方向相反，因此投影后再沿 Y 翻转。
+        const Transform2D worldToView =
+            Transform2D::translation(-position.x, -position.y) *
+            Transform2D::scale(zoom, zoom) *
+            Transform2D::rotation(rotation);
+        const Transform2D viewToScreen =
+            Transform2D::scale(1.0f, -1.0f) *
+            Transform2D::translation(viewportX, viewportY + viewportHeight);
 
-        screenTransform      = result;
+        screenTransform      = worldToView * viewToScreen;
         screenTransformDirty = false;
     }
 
@@ -119,24 +112,13 @@ const Camera2D::ScreenTransform& Camera2D::getScreenTransform() const noexcept {
 DirectX::XMFLOAT2 Camera2D::screenToWorld(DirectX::XMFLOAT2 screen) const {
     const ScreenTransform& transform = ensureScreenTransform();
 
-    const float determinant = transform.m11 * transform.m22 - transform.m12 * transform.m21;
-    if(!std::isfinite(determinant) || determinant == 0.0f) return {};
+    Transform2D inverse;
+    if(!transform.invert(inverse)) return {};
 
-    const float dx = screen.x - transform.m31;
-    const float dy = screen.y - transform.m32;
-
-    return {
-        (transform.m22 * dx - transform.m21 * dy) / determinant,
-        (-transform.m12 * dx + transform.m11 * dy) / determinant
-    };
+    return inverse.transformPoint(screen);
 }
 
 DirectX::XMFLOAT2 Camera2D::worldToScreen(DirectX::XMFLOAT2 world) const {
-    const ScreenTransform& transform = ensureScreenTransform();
-
-    return {
-        world.x * transform.m11 + world.y * transform.m21 + transform.m31,
-        world.x * transform.m12 + world.y * transform.m22 + transform.m32
-    };
+    return ensureScreenTransform().transformPoint(world);
 }
 }

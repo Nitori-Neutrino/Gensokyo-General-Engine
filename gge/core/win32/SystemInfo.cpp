@@ -1,6 +1,9 @@
 #include "win32/SystemInfo.h"
 
+#include "win32/Console.h"
+
 #include <algorithm>
+#include <clocale>
 #include <cwchar>
 #include <psapi.h>
 #include <winternl.h>
@@ -180,6 +183,25 @@ double SystemInfo::getSystemUptimeSeconds() noexcept {
 
 std::uint32_t SystemInfo::getProcessId() noexcept {
     return static_cast<std::uint32_t>(GetCurrentProcessId());
+}
+
+bool SystemInfo::enableUtf8Locale() noexcept {
+    // hxcpp 启动时调用 setlocale(LC_ALL, "")，将 LC_CTYPE 设为系统 ANSI 代码页
+    // （简体中文为 936）。hxcpp 的 Sys.println / trace 写出的是 UTF-8 字节，
+    // 而 MSVC UCRT 向控制台句柄直接写出这些字节，控制台按当前代码页（936）
+    // 解码就会显示成乱码。这里做两件事：
+    //   1. 把 LC_CTYPE 切到 UTF-8，让其他 CRT 窄字符函数也按 UTF-8 解释字符串
+    //      （LC_NUMERIC 保持 hxcpp 设置的 C，数字格式化不受影响）；
+    //   2. 通过 Console::enableUtf8Output() 把连接到控制台的 stdout / stderr
+    //      桥接为 UTF-8 解码 + WriteConsoleW 输出，中文不再依赖控制台代码页，
+    //      也不会修改宿主终端（cmd / PowerShell / VS Code 终端）的代码页。
+    bool localeOk = false;
+    if(std::setlocale(LC_CTYPE, ".UTF-8") != nullptr) localeOk = true;
+    // 旧版 UCRT 可能只接受代码页写法。
+    else if(std::setlocale(LC_CTYPE, ".65001") != nullptr) localeOk = true;
+
+    (void)Console::enableUtf8Output();
+    return localeOk;
 }
 
 } // namespace G2E

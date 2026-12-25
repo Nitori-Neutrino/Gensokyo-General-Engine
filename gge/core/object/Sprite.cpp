@@ -1,5 +1,7 @@
 #include "Sprite.h"
 
+#include "assets/TextureAtlas.h"
+
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -26,7 +28,6 @@ bool Sprite::setTexture(Texture texture) {
     if(!texture.isValid()) return false;
 
     Image = std::move(texture);
-    ++TextureRevision;
     resetFrame();
     setSize(static_cast<float>(Image.width()), static_cast<float>(Image.height()));
     return true;
@@ -35,10 +36,32 @@ bool Sprite::setTexture(Texture texture) {
 void Sprite::clearTexture() noexcept {
     if(!hasTexture()) return;
 
-    Image = Texture{};
-    ++TextureRevision;
+    // 绑定新的空纹理状态（不调用 Image.clear()，避免清空与其它精灵共享的纹理内容），
+    // 然后更新 revision，保证 clearTexture 后纹理修订号仍然变化。
+    Image = Texture(BitmapData{});
+    static_cast<void>(Image.markDirty());
     resetFrame();
     setSize(0.0f, 0.0f);
+}
+
+bool Sprite::setTextureFromAtlas(const TextureAtlas& atlas, const std::string& name) {
+    if(!atlas.isBuilt()) return false;
+
+    const TextureAtlasEntry* entry = atlas.findEntry(name);
+    if(entry == nullptr || entry->width == 0 || entry->height == 0) return false;
+
+    const Texture& texture = atlas.getTexture();
+    if(!texture.isValid()) return false;
+    if(static_cast<std::uint64_t>(entry->x) + entry->width > texture.width() ||
+       static_cast<std::uint64_t>(entry->y) + entry->height > texture.height()) {
+        return false;
+    }
+
+    Image = texture;
+    Frame = {static_cast<float>(entry->x), static_cast<float>(entry->y),
+             static_cast<float>(entry->width), static_cast<float>(entry->height)};
+    setSize(Frame.width, Frame.height);
+    return true;
 }
 
 void Sprite::setFrame(float x, float y, float width, float height) noexcept {
@@ -115,6 +138,15 @@ SpriteRect Sprite::getDestinationRect() const noexcept {
 DirectX::XMFLOAT2 Sprite::getOriginPoint() const noexcept {
     // 锚点在世界坐标中的位置与当前缩放无关（缩放 / 翻转 / 旋转都围绕它进行）。
     return {getX() + OriginX * getWidth(), getY() + OriginY * getHeight()};
+}
+
+const Transform2D& Sprite::getLocalTransform() const noexcept {
+    // 翻转 / 旋转都围绕锚点进行；组合顺序与旧渲染实现保持一致：
+    // FlipX -> FlipY -> Rotation，再叠加相机/滚动变换。
+    // 锚点依赖位置 / 尺寸 / 锚点比例，任何一项变化都会在此处被值比较捕获并置脏。
+    const DirectX::XMFLOAT2 origin = getOriginPoint();
+    LocalTransformState.SetParams(origin.x, origin.y, getAngle(), FlipX, FlipY);
+    return LocalTransformState.GetTransform();
 }
 
 SpriteRect Sprite::getSourceRect() const noexcept {

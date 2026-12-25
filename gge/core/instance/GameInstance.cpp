@@ -26,6 +26,8 @@ HRESULT GameInstance::init(HINSTANCE hInstance,std::uint16_t width,std::uint16_t
     // 清理上一次运行可能遗留的部分资源（例如 init 失败后重试）。
     shutdown();
 
+    Resources = std::make_unique<ResourceManager>();
+
     // Window::Create 会创建并初始化唯一的 Direct3D11 渲染器（含 swapchain），
     // GameInstance 不再单独创建 Renderer，避免同一 HWND 绑定两个交换链。
     Window = std::make_unique<::G2E::Window>();
@@ -46,6 +48,7 @@ HRESULT GameInstance::init(HINSTANCE hInstance,std::uint16_t width,std::uint16_t
 
     FrameCount = 0;
     Scheduler.reset();
+    FrameTimes.Reset();
 
     Initialized = true;
     return S_OK;
@@ -62,6 +65,7 @@ HRESULT GameInstance::run() {
 
     // 从干净的时间基准开始，避免 init 到 run 之间的间隔被当作一帧。
     Scheduler.reset();
+    FrameTimes.Reset();
 
     HRESULT result = S_OK;
 
@@ -81,6 +85,10 @@ HRESULT GameInstance::run() {
             continue;
         }
 
+        // 帧耗时只在真正渲染的迭代计入：起点在逻辑步之前，终点在 Present 之后
+        // （不含 ProcessMsg 与 WaitForMessages 的消息/帧间等待）。
+        if(frame.render) FrameTimes.BeginFrame();
+
         if(!Paused) {
             for(std::uint32_t step = 0; step < frame.logicSteps; ++step) {
                 update(frame.fixedDeltaSeconds);
@@ -88,12 +96,20 @@ HRESULT GameInstance::run() {
             }
         }
         if(ExitRequested) {
+            FrameTimes.CancelFrame();
             result = ExitReason;
             break;
         }
 
         if(frame.render) {
             const HRESULT hr = renderFrame();
+            if(hr == S_OK) {
+                Renderer* renderer = getRenderer();
+                const double gpuMs = renderer != nullptr ? renderer->getGpuFrameTimeMs() : -1.0;
+                FrameTimes.EndFrame(gpuMs);
+            } else {
+                FrameTimes.CancelFrame();
+            }
             if(FAILED(hr)) {
                 result = hr;
                 break;
@@ -136,7 +152,15 @@ void GameInstance::update(float deltaTime) {
 
 void GameInstance::render() {
     if(!Initialized) return;
-    static_cast<void>(renderFrame());
+    FrameTimes.BeginFrame();
+    const HRESULT hr = renderFrame();
+    if(hr == S_OK) {
+        Renderer* renderer = getRenderer();
+        const double gpuMs = renderer != nullptr ? renderer->getGpuFrameTimeMs() : -1.0;
+        FrameTimes.EndFrame(gpuMs);
+    } else {
+        FrameTimes.CancelFrame();
+    }
 }
 
 void GameInstance::shutdown() noexcept {
@@ -145,10 +169,12 @@ void GameInstance::shutdown() noexcept {
     Paused        = false;
     ExitRequested = false;
     ExitReason    = S_OK;
+    FrameTimes.CancelFrame();
 
-    // 释放顺序：状态 -> 窗口。
-    // 状态可能还持有绘制资源，必须早于 Window 内部的渲染器销毁。
+    // 释放顺序：状态 -> 资源管理器 -> 窗口。
+    // 状态可能还持有资源，必须先释放；资源可能引用图形设备，必须早于 Window 销毁。
     State.reset();
+    Resources.reset();
     Window.reset();
 }
 
