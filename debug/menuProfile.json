@@ -1,0 +1,17 @@
+{
+  "source": "menuProfile.dat",
+  "constant": 4,
+  "imageCount": 2,
+  "nodeCount": 2,
+  "imageTableOffset": 8,
+  "nodeTableOffset": 84,
+  "nodeRecordSize": 21,
+  "images": [
+    { "index": 0, "name": "chr_profile1.bmp", "x": 0, "y": 12, "width": 216, "height": 20 },
+    { "index": 1, "name": "chr_profile2.bmp", "x": 0, "y": 13, "width": 216, "height": 19 }
+  ],
+  "nodes": [
+    { "order": 0, "id": 100, "flags": 0, "imageIndex": 0, "x": 392, "y": 8, "z": 0 },
+    { "order": 1, "id": 101, "flags": 0, "imageIndex": 1, "x": 416, "y": 32, "z": 0 }
+  ]
+}

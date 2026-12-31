@@ -1,0 +1,319 @@
+{
+    "source":  "build/cpp/assets/image/select/character/character.dat",
+    "constant":  4,
+    "imageCount":  12,
+    "nodeCount":  26,
+    "imageTableOffset":  8,
+    "nodeTableOffset":  459,
+    "nodeRecordSize":  "variable",
+    "images":  [
+                   {
+                       "index":  0,
+                       "name":  "00a_character_select.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  640,
+                       "height":  16
+                   },
+                   {
+                       "index":  1,
+                       "name":  "03a_chr_profile1.bmp",
+                       "x":  0,
+                       "y":  12,
+                       "width":  216,
+                       "height":  20
+                   },
+                   {
+                       "index":  2,
+                       "name":  "03a_chr_profile2.bmp",
+                       "x":  0,
+                       "y":  13,
+                       "width":  216,
+                       "height":  19
+                   },
+                   {
+                       "index":  3,
+                       "name":  "03a_dot_color.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  12,
+                       "height":  95
+                   },
+                   {
+                       "index":  4,
+                       "name":  "03a_dot_deck.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  91,
+                       "height":  12
+                   },
+                   {
+                       "index":  5,
+                       "name":  "04b_cursor1p.bmp",
+                       "x":  2,
+                       "y":  0,
+                       "width":  32,
+                       "height":  48
+                   },
+                   {
+                       "index":  6,
+                       "name":  "04b_cursor2p.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  33,
+                       "height":  48
+                   },
+                   {
+                       "index":  7,
+                       "name":  "07a_back1p.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  137,
+                       "height":  142
+                   },
+                   {
+                       "index":  8,
+                       "name":  "07a_back2p.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  155,
+                       "height":  141
+                   },
+                   {
+                       "index":  9,
+                       "name":  "10b_back_blue2p.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  640,
+                       "height":  176
+                   },
+                   {
+                       "index":  10,
+                       "name":  "11b_back_red1p.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  640,
+                       "height":  176
+                   },
+                   {
+                       "index":  11,
+                       "name":  "back_door.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  640,
+                       "height":  128
+                   }
+               ],
+    "nodes":  [
+                  {
+                      "order":  0,
+                      "id":  1000,
+                      "flags":  0,
+                      "imageIndex":  10,
+                      "x":  0,
+                      "y":  0,
+                      "z":  0
+                  },
+                  {
+                      "order":  1,
+                      "id":  1001,
+                      "flags":  0,
+                      "imageIndex":  9,
+                      "x":  0,
+                      "y":  304,
+                      "z":  0
+                  },
+                  {
+                      "order":  2,
+                      "id":  900,
+                      "flags":  1,
+                      "x":  0,
+                      "y":  0
+                  },
+                  {
+                      "order":  3,
+                      "id":  901,
+                      "flags":  1,
+                      "x":  0,
+                      "y":  288
+                  },
+                  {
+                      "order":  4,
+                      "id":  800,
+                      "flags":  1,
+                      "x":  80,
+                      "y":  96
+                  },
+                  {
+                      "order":  5,
+                      "id":  801,
+                      "flags":  1,
+                      "x":  80,
+                      "y":  384
+                  },
+                  {
+                      "order":  6,
+                      "id":  710,
+                      "flags":  0,
+                      "imageIndex":  7,
+                      "x":  498,
+                      "y":  28,
+                      "z":  0
+                  },
+                  {
+                      "order":  7,
+                      "id":  711,
+                      "flags":  0,
+                      "imageIndex":  8,
+                      "x":  480,
+                      "y":  316,
+                      "z":  0
+                  },
+                  {
+                      "order":  8,
+                      "id":  700,
+                      "flags":  1,
+                      "x":  80,
+                      "y":  144
+                  },
+                  {
+                      "order":  9,
+                      "id":  701,
+                      "flags":  1,
+                      "x":  80,
+                      "y":  432
+                  },
+                  {
+                      "order":  10,
+                      "id":  720,
+                      "flags":  1,
+                      "x":  28,
+                      "y":  116
+                  },
+                  {
+                      "order":  11,
+                      "id":  721,
+                      "flags":  1,
+                      "x":  28,
+                      "y":  404
+                  },
+                  {
+                      "order":  12,
+                      "id":  600,
+                      "flags":  1,
+                      "x":  5,
+                      "y":  176
+                  },
+                  {
+                      "order":  13,
+                      "id":  601,
+                      "flags":  1,
+                      "x":  25,
+                      "y":  304
+                  },
+                  {
+                      "order":  14,
+                      "id":  310,
+                      "flags":  0,
+                      "imageIndex":  3,
+                      "x":  8,
+                      "y":  55,
+                      "z":  0
+                  },
+                  {
+                      "order":  15,
+                      "id":  311,
+                      "flags":  0,
+                      "imageIndex":  3,
+                      "x":  8,
+                      "y":  343,
+                      "z":  0
+                  },
+                  {
+                      "order":  16,
+                      "id":  320,
+                      "flags":  0,
+                      "imageIndex":  4,
+                      "x":  32,
+                      "y":  153,
+                      "z":  0
+                  },
+                  {
+                      "order":  17,
+                      "id":  321,
+                      "flags":  0,
+                      "imageIndex":  4,
+                      "x":  32,
+                      "y":  441,
+                      "z":  0
+                  },
+                  {
+                      "order":  18,
+                      "id":  500,
+                      "flags":  0,
+                      "imageIndex":  11,
+                      "x":  0,
+                      "y":  176,
+                      "z":  0
+                  },
+                  {
+                      "order":  19,
+                      "id":  400,
+                      "flags":  0,
+                      "imageIndex":  5,
+                      "x":  -3,
+                      "y":  169,
+                      "z":  0
+                  },
+                  {
+                      "order":  20,
+                      "id":  401,
+                      "flags":  0,
+                      "imageIndex":  6,
+                      "x":  0,
+                      "y":  264,
+                      "z":  0
+                  },
+                  {
+                      "order":  21,
+                      "id":  300,
+                      "flags":  0,
+                      "imageIndex":  1,
+                      "x":  432,
+                      "y":  135,
+                      "z":  0
+                  },
+                  {
+                      "order":  22,
+                      "id":  301,
+                      "flags":  0,
+                      "imageIndex":  2,
+                      "x":  432,
+                      "y":  424,
+                      "z":  0
+                  },
+                  {
+                      "order":  23,
+                      "id":  100,
+                      "flags":  1,
+                      "x":  377,
+                      "y":  57
+                  },
+                  {
+                      "order":  24,
+                      "id":  101,
+                      "flags":  1,
+                      "x":  377,
+                      "y":  361
+                  },
+                  {
+                      "order":  25,
+                      "id":  11,
+                      "flags":  0,
+                      "imageIndex":  0,
+                      "x":  0,
+                      "y":  0,
+                      "z":  0
+                  }
+              ]
+}

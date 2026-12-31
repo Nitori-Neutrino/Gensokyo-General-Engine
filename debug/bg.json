@@ -1,0 +1,102 @@
+{
+    "source": "build/cpp/assets/image/select/bg/bg.dat",
+    "constant": 4,
+    "imageCount": 4,
+    "nodeCount": 7,
+    "imageTableOffset": 8,
+    "nodeTableOffset": 152,
+    "nodeRecordSize": "variable",
+    "images": [
+        {
+            "index": 0,
+            "name": "bg_cursor0.bmp",
+            "x": 7,
+            "y": 6,
+            "width": 19,
+            "height": 20
+        },
+        {
+            "index": 1,
+            "name": "bg_cursor1.bmp",
+            "x": 7,
+            "y": 6,
+            "width": 19,
+            "height": 20
+        },
+        {
+            "index": 2,
+            "name": "bg_music_select.bmp",
+            "x": 0,
+            "y": 0,
+            "width": 96,
+            "height": 12
+        },
+        {
+            "index": 3,
+            "name": "bg_select.bmp",
+            "x": 0,
+            "y": 0,
+            "width": 640,
+            "height": 17
+        }
+    ],
+    "nodes": [
+        {
+            "order": 0,
+            "id": 100,
+            "flags": 1,
+            "x": 144,
+            "y": 208
+        },
+        {
+            "order": 1,
+            "id": 200,
+            "flags": 1,
+            "x": 0,
+            "y": 214
+        },
+        {
+            "order": 2,
+            "id": 300,
+            "flags": 1,
+            "x": 640,
+            "y": 256
+        },
+        {
+            "order": 3,
+            "id": 500,
+            "flags": 0,
+            "imageIndex": 0,
+            "x": 55,
+            "y": 184,
+            "z": 0
+        },
+        {
+            "order": 4,
+            "id": 501,
+            "flags": 0,
+            "imageIndex": 1,
+            "x": 55,
+            "y": 264,
+            "z": 0
+        },
+        {
+            "order": 5,
+            "id": 502,
+            "flags": 0,
+            "imageIndex": 2,
+            "x": 530,
+            "y": 242,
+            "z": 0
+        },
+        {
+            "order": 6,
+            "id": 0,
+            "flags": 0,
+            "imageIndex": 3,
+            "x": 0,
+            "y": 0,
+            "z": 0
+        }
+    ]
+}

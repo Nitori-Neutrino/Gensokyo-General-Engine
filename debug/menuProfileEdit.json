@@ -1,0 +1,15 @@
+{
+  "source": "menuProfileEdit.dat",
+  "constant": 4,
+  "imageCount": 1,
+  "nodeCount": 1,
+  "imageTableOffset": 8,
+  "nodeTableOffset": 51,
+  "nodeRecordSize": 21,
+  "images": [
+    { "index": 0, "name": "editing_profile.bmp", "x": 0, "y": 13, "width": 216, "height": 19 }
+  ],
+  "nodes": [
+    { "order": 0, "id": 100, "flags": 0, "imageIndex": 0, "x": 32, "y": 104, "z": 0 }
+  ]
+}

@@ -1,0 +1,6 @@
+build.hxml
+-D no-traces
+-D HXCPP_OPTIMIZE_LINK
+
+# Let engine knows is Release environment.
+-D G2E_RELEASE_TUNING

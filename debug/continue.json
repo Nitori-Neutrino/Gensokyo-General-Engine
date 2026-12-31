@@ -1,0 +1,30 @@
+{
+    "source":  "build/cpp/assets/image/screen/continue/continue.dat",
+    "constant":  4,
+    "imageCount":  1,
+    "nodeCount":  1,
+    "imageTableOffset":  8,
+    "nodeTableOffset":  44,
+    "nodeRecordSize":  21,
+    "images":  [
+                   {
+                       "index":  0,
+                       "name":  "Continue.bmp",
+                       "x":  18,
+                       "y":  11,
+                       "width":  208,
+                       "height":  56
+                   }
+               ],
+    "nodes":  [
+                  {
+                      "order":  0,
+                      "id":  0,
+                      "flags":  0,
+                      "imageIndex":  0,
+                      "x":  1,
+                      "y":  8,
+                      "z":  0
+                  }
+              ]
+}

@@ -1,0 +1,5 @@
+# 冒烟测试入口（从仓库根目录运行）：haxe debug/smoke.hxml ; .\build\cpp\Main.exe
+# 使用 build-common.hxml（控制台子系统，不带 no-console），测试结果直接输出到终端。
+build-common.hxml
+-cp debug
+-D G2E_SMOKE

@@ -1,0 +1,32 @@
+#include <windows.h>
+
+// 资源语言与下方 StringFileInfo 的 "040904b0"（0x0409 + 代码页 1200）保持一致；
+// 缺省时资源语言为 LANG_NEUTRAL(0)。
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 1,0,0,0
+ PRODUCTVERSION 1,0,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "LegalCopyright", "Copyright © 2026 Kawashiro Industry"
+            VALUE "FileDescription", "A 2D/3D Game engine for K.I. products"
+            VALUE "FileVersion", "1.0.0.0"
+            VALUE "ProductName", "Gensokyo General Engine"
+            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "CompanyName", "Kawashiro Industry"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

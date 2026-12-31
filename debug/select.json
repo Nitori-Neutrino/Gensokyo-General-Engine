@@ -1,0 +1,30 @@
+{
+    "source": "build/cpp/assets/image/screen/select/select.dat",
+    "constant": 4,
+    "imageCount": 9,
+    "nodeCount": 9,
+    "imageTableOffset": 8,
+    "nodeTableOffset": 331,
+    "nodeRecordSize": 21,
+    "images": [
+        {"index": 0,"name": "000_1pProfile.bmp","x": 4,"y": 6,"width": 115,"height": 17},
+        {"index": 1,"name": "010_2pProfile.bmp","x": 3,"y": 6,"width": 116,"height": 17},
+        {"index": 2,"name": "020_1pDeck.bmp","x": 4,"y": 5,"width": 80,"height": 18},
+        {"index": 3,"name": "030_2pDeck.bmp","x": 3,"y": 5,"width": 81,"height": 18},
+        {"index": 4,"name": "040_1pKeyConfig.bmp","x": 4,"y": 6,"width": 98,"height": 17},
+        {"index": 5,"name": "050_2pKeyConfig.bmp","x": 3,"y": 6,"width": 99,"height": 17},
+        {"index": 6,"name": "060_Title.bmp","x": 3,"y": 6,"width": 82,"height": 16},
+        {"index": 7,"name": "070_Exit.bmp","x": 2,"y": 7,"width": 28,"height": 14},
+        {"index": 8,"name": "10_Profile.bmp","x": 20,"y": 13,"width": 188,"height": 55}
+    ], "nodes": [
+        {"order": 0,"id": 100,"flags": 0,"imageIndex": 0,"x": 61,"y": 124,"z": 0},
+        {"order": 1,"id": 110,"flags": 0,"imageIndex": 1,"x": 61,"y": 156,"z": 0},
+        {"order": 2,"id": 120,"flags": 0,"imageIndex": 2,"x": 61,"y": 188,"z": 0},
+        {"order": 3,"id": 130,"flags": 0,"imageIndex": 3,"x": 61,"y": 220,"z": 0},
+        {"order": 4,"id": 140,"flags": 0,"imageIndex": 4,"x": 61,"y": 252,"z": 0},
+        {"order": 5,"id": 150,"flags": 0,"imageIndex": 5,"x": 61,"y": 284,"z": 0},
+        {"order": 6,"id": 160,"flags": 0,"imageIndex": 6,"x": 61,"y": 316,"z": 0},
+        {"order": 7,"id": 170,"flags": 0,"imageIndex": 7,"x": 61,"y": 360,"z": 0},
+        {"order": 8,"id": 0,"flags": 0,"imageIndex": 8,"x": 0,"y": 0,"z": 0}
+    ]
+}

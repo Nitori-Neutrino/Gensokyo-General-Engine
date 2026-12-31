@@ -1,0 +1,14 @@
+# Psych 移植层的类型检查（只做类型解析，不生成产物）
+# 用法：haxe debug/fnf.hxml
+# 注意：`--no-output` 必须配 `-cpp`，否则默认走 cross 目标访问不了 cpp.* 包。
+# 需要真正运行验证时改用带完整 ABI 的构建（见 FnfBootstrap / fnf 入口）。
+-cp src
+-cp src/game/fnf
+-cp debug
+-main FnfCheck
+-cpp build/cpp_fnfcheck
+--no-output
+
+-D HXCPP_M64
+-D analyzer-optimize
+-D no-deprecation-warnings

@@ -1,0 +1,149 @@
+{
+    "source":  "build/cpp/assets/image/screen/connect/connect.dat",
+    "constant":  4,
+    "imageCount":  8,
+    "nodeCount":  8,
+    "imageTableOffset":  8,
+    "nodeTableOffset":  278,
+    "nodeRecordSize":  21,
+    "images":  [
+                   {
+                       "index":  0,
+                       "name":  "00a_Server.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  102,
+                       "height":  16
+                   },
+                   {
+                       "index":  1,
+                       "name":  "01a_IP.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  214,
+                       "height":  17
+                   },
+                   {
+                       "index":  2,
+                       "name":  "02a_List.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  144,
+                       "height":  17
+                   },
+                   {
+                       "index":  3,
+                       "name":  "03a_History.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  144,
+                       "height":  17
+                   },
+                   {
+                       "index":  4,
+                       "name":  "04a_Clipboard.bmp",
+                       "x":  4,
+                       "y":  6,
+                       "width":  211,
+                       "height":  17
+                   },
+                   {
+                       "index":  5,
+                       "name":  "05a_Profile.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  142,
+                       "height":  17
+                   },
+                   {
+                       "index":  6,
+                       "name":  "06a_Exit.bmp",
+                       "x":  2,
+                       "y":  7,
+                       "width":  28,
+                       "height":  14
+                   },
+                   {
+                       "index":  7,
+                       "name":  "Network.bmp",
+                       "x":  7,
+                       "y":  0,
+                       "width":  196,
+                       "height":  56
+                   }
+               ],
+    "nodes":  [
+                  {
+                      "order":  0,
+                      "id":  100,
+                      "flags":  0,
+                      "imageIndex":  0,
+                      "x":  61,
+                      "y":  124,
+                      "z":  0
+                  },
+                  {
+                      "order":  1,
+                      "id":  101,
+                      "flags":  0,
+                      "imageIndex":  1,
+                      "x":  61,
+                      "y":  156,
+                      "z":  0
+                  },
+                  {
+                      "order":  2,
+                      "id":  102,
+                      "flags":  0,
+                      "imageIndex":  2,
+                      "x":  61,
+                      "y":  188,
+                      "z":  0
+                  },
+                  {
+                      "order":  3,
+                      "id":  103,
+                      "flags":  0,
+                      "imageIndex":  3,
+                      "x":  61,
+                      "y":  220,
+                      "z":  0
+                  },
+                  {
+                      "order":  4,
+                      "id":  104,
+                      "flags":  0,
+                      "imageIndex":  4,
+                      "x":  61,
+                      "y":  252,
+                      "z":  0
+                  },
+                  {
+                      "order":  5,
+                      "id":  105,
+                      "flags":  0,
+                      "imageIndex":  5,
+                      "x":  61,
+                      "y":  284,
+                      "z":  0
+                  },
+                  {
+                      "order":  6,
+                      "id":  106,
+                      "flags":  0,
+                      "imageIndex":  6,
+                      "x":  61,
+                      "y":  360,
+                      "z":  0
+                  },
+                  {
+                      "order":  7,
+                      "id":  0,
+                      "flags":  0,
+                      "imageIndex":  7,
+                      "x":  18,
+                      "y":  23,
+                      "z":  0
+                  }
+              ]
+}

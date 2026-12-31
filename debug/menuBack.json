@@ -1,0 +1,17 @@
+{
+  "source": "menuBack.dat",
+  "constant": 4,
+  "imageCount": 2,
+  "nodeCount": 2,
+  "imageTableOffset": 8,
+  "nodeTableOffset": 84,
+  "nodeRecordSize": 21,
+  "images": [
+    { "index": 0, "name": "key_back_sita.bmp", "x": 0, "y": 1, "width": 640, "height": 74 },
+    { "index": 1, "name": "key_back_ue.bmp", "x": 0, "y": 0, "width": 640, "height": 104 }
+  ],
+  "nodes": [
+    { "order": 0, "id": 0, "flags": 0, "imageIndex": 0, "x": 0, "y": 405, "z": 0 },
+    { "order": 1, "id": 0, "flags": 0, "imageIndex": 1, "x": 0, "y": 0, "z": 0 }
+  ]
+}

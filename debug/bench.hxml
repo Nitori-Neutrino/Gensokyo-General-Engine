@@ -1,0 +1,5 @@
+# 性能基准入口（从仓库根目录运行）：haxe debug/bench.hxml ; .\build\cpp\Main.exe
+# 使用 build-common.hxml（控制台子系统，不带 no-console），基准输出直接打印到终端。
+build-common.hxml
+-cp debug
+-D G2E_BENCH

@@ -1,0 +1,20 @@
+# Build: Support console window
+-cp src
+-main gge.framework.Main
+-cpp build\cpp
+
+# Haxe 高级脚本（hxscript 解释器）
+-lib hxscript
+-D hxscript_keep=gge.script.HaxeScriptHost
+
+-D HXCPP_M64
+-D HXCPP_GC_DYNAMIC_SIZE
+
+-D source_header=Engine Made by Kawashiro Industry - Nitori Neutrino (Using Haxe 4.3.7)
+-D analyzer-optimize
+--dce full
+
+# Assets included
+--resource assets/ICON.PNG@COM_ICON
+--resource assets/TEXT.PNG@COM_TEXT
+--resource assets/033.wav@INTRO_SND

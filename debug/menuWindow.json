@@ -1,0 +1,23 @@
+{
+  "source": "menuWindow.dat",
+  "constant": 4,
+  "imageCount": 5,
+  "nodeCount": 5,
+  "imageTableOffset": 8,
+  "nodeTableOffset": 165,
+  "nodeRecordSize": 21,
+  "images": [
+    { "index": 0, "name": "21_Base.bmp", "x": 0, "y": 0, "width": 322, "height": 66 },
+    { "index": 1, "name": "22a_Yes.bmp", "x": 4, "y": 6, "width": 26, "height": 16 },
+    { "index": 2, "name": "22b_Yes.bmp", "x": 0, "y": 2, "width": 32, "height": 21 },
+    { "index": 3, "name": "23a_No.bmp", "x": 3, "y": 6, "width": 39, "height": 16 },
+    { "index": 4, "name": "23b_No.bmp", "x": 0, "y": 2, "width": 44, "height": 21 }
+  ],
+  "nodes": [
+      {"order":0,"id":21, "flags":0,"imageIndex":0,"x":160,"y":192,"z":0},
+      {"order":1,"id":122,"flags":0,"imageIndex":1,"x":242,"y":225,"z":0},
+      {"order":2,"id":222,"flags":0,"imageIndex":2,"x":242,"y":225,"z":0},
+      {"order":3,"id":123,"flags":0,"imageIndex":3,"x":38, "y":225,"z":0},
+      {"order":4,"id":223,"flags":0,"imageIndex":4,"x":338,"y":225,"z":0}
+  ]
+}

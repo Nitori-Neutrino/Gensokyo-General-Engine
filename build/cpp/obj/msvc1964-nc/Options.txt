@@ -1,0 +1,6 @@
+HXCPP_GC_DYNAMIC_SIZE=1
+HXCPP_M64=1
+hxcpp_api_level=430
+hxcpp_smart_strings=1
+no_console=1
+hxcpp=--macro haxe.macro.Compiler.define("libhxcpp","6.2.1")

@@ -1,0 +1,98 @@
+{
+    "source":  "build/cpp/assets/image/screen/battle/pauseStory.dat",
+    "constant":  4,
+    "imageCount":  5,
+    "nodeCount":  5,
+    "imageTableOffset":  8,
+    "nodeTableOffset":  185,
+    "nodeRecordSize":  21,
+    "images":  [
+                   {
+                       "index":  0,
+                       "name":  "000_Restart.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  66,
+                       "height":  17
+                   },
+                   {
+                       "index":  1,
+                       "name":  "010_1pKeyConfig.bmp",
+                       "x":  4,
+                       "y":  6,
+                       "width":  99,
+                       "height":  17
+                   },
+                   {
+                       "index":  2,
+                       "name":  "030_Chara.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  151,
+                       "height":  16
+                   },
+                   {
+                       "index":  3,
+                       "name":  "040_Title.bmp",
+                       "x":  3,
+                       "y":  6,
+                       "width":  82,
+                       "height":  16
+                   },
+                   {
+                       "index":  4,
+                       "name":  "100_Pause.bmp",
+                       "x":  20,
+                       "y":  20,
+                       "width":  118,
+                       "height":  55
+                   }
+               ],
+    "nodes":  [
+                  {
+                      "order":  0,
+                      "id":  100,
+                      "flags":  0,
+                      "imageIndex":  0,
+                      "x":  61,
+                      "y":  124,
+                      "z":  0
+                  },
+                  {
+                      "order":  1,
+                      "id":  110,
+                      "flags":  0,
+                      "imageIndex":  1,
+                      "x":  61,
+                      "y":  156,
+                      "z":  0
+                  },
+                  {
+                      "order":  2,
+                      "id":  120,
+                      "flags":  0,
+                      "imageIndex":  2,
+                      "x":  61,
+                      "y":  188,
+                      "z":  0
+                  },
+                  {
+                      "order":  3,
+                      "id":  130,
+                      "flags":  0,
+                      "imageIndex":  3,
+                      "x":  61,
+                      "y":  220,
+                      "z":  0
+                  },
+                  {
+                      "order":  4,
+                      "id":  0,
+                      "flags":  0,
+                      "imageIndex":  4,
+                      "x":  0,
+                      "y":  0,
+                      "z":  0
+                  }
+              ]
+}

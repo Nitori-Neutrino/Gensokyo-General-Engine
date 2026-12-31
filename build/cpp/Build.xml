@@ -1,0 +1,1980 @@
+<xml>
+<set name="HXCPP_API_LEVEL" value="430" />
+<files id="haxe">
+<compilerflag value="-Iinclude"/>
+  <file name="src/sys/thread/_Thread/Thread_Impl_.cpp" >
+   <depend name="include/sys/thread/EventLoop.h"/>
+   <depend name="include/sys/thread/_Thread/HaxeThread.h"/>
+   <depend name="include/sys/thread/_Thread/Thread_Impl_.h"/>
+  </file>
+  <file name="src/sys/thread/Lock.cpp" >
+   <depend name="include/sys/thread/Lock.h"/>
+  </file>
+  <file name="src/sys/thread/_EventLoop/RegularEvent.cpp" >
+   <depend name="include/sys/thread/_EventLoop/RegularEvent.h"/>
+  </file>
+  <file name="src/sys/io/FileInput.cpp" >
+   <depend name="include/haxe/io/Input.h"/>
+   <depend name="include/sys/io/FileInput.h"/>
+  </file>
+  <file name="src/sys/io/File.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+   <depend name="include/sys/io/File.h"/>
+   <depend name="include/sys/io/FileOutput.h"/>
+  </file>
+  <file name="src/sys/FileSystem.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/haxe/io/Path.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+  </file>
+  <file name="src/soku/screen/Result.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/soku/Loading.h"/>
+   <depend name="include/soku/data/Profile.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/Result.h"/>
+  </file>
+  <file name="src/soku/screen/Replay.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/haxe/io/Path.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/Replay.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+  </file>
+  <file name="src/soku/screen/Profile.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/data/Profile.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/Profile.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+  </file>
+  <file name="src/soku/screen/Network.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/data/Profile.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/Network.h"/>
+  </file>
+  <file name="src/soku/screen/MusicRoom.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroupIterator.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundPlayback.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/format/JsonParser.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/MusicRoom.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+   <depend name="include/sys/io/File.h"/>
+  </file>
+  <file name="src/soku/screen/Config.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/Config.h"/>
+  </file>
+  <file name="src/soku/screen/BasicScreen.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/display/FlxGradientShader.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/data/Profile.h"/>
+   <depend name="include/soku/object/GearPosition.h"/>
+   <depend name="include/soku/object/GodDamnFuckingSubstateGear.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+  </file>
+  <file name="src/soku/object/GearPosition.cpp" >
+   <depend name="include/soku/object/GearPosition.h"/>
+  </file>
+  <file name="src/soku/object/GodDamnFuckingSubstateGear.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/soku/object/GearPosition.h"/>
+   <depend name="include/soku/object/GodDamnFuckingSubstateGear.h"/>
+  </file>
+  <file name="src/soku/object/FrameAnimation.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxPalette.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/format/JsonParser.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/soku/object/FrameAnimation.h"/>
+   <depend name="include/soku/object/_FrameAnimation/FrameTexture.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+  </file>
+  <file name="src/soku/object/_FrameAnimation/FrameTexture.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/soku/object/_FrameAnimation/FrameTexture.h"/>
+  </file>
+  <file name="src/soku/data/Profile.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/ValueType.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Path.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/data/Profile.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+   <depend name="include/sys/io/File.h"/>
+  </file>
+  <file name="src/soku/data/Config.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/ValueType.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundGroup.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/soku/data/Config.h"/>
+  </file>
+  <file name="src/soku/Select.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/display/FlxBlackBackgroundShader.h"/>
+   <depend name="include/gge/framework/flixel/display/FlxGradientShader.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/frame/FlxFramesCollection.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/tool/FlxTimer.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+   <depend name="include/soku/Loading.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/Select.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/object/FrameAnimation.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+   <depend name="include/sys/io/File.h"/>
+  </file>
+  <file name="src/soku/Opening.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/NumTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/Opening.h"/>
+  </file>
+  <file name="src/soku/Menu.cpp" >
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/graphic/frame/FlxFramesCollection.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/tween/AngleTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/NumTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/Opening.h"/>
+   <depend name="include/soku/Select.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/screen/BasicScreen.h"/>
+   <depend name="include/soku/screen/Config.h"/>
+   <depend name="include/soku/screen/MusicRoom.h"/>
+   <depend name="include/soku/screen/Network.h"/>
+   <depend name="include/soku/screen/Profile.h"/>
+   <depend name="include/soku/screen/Replay.h"/>
+   <depend name="include/soku/screen/Result.h"/>
+  </file>
+  <file name="src/soku/Loading.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/soku/Loading.h"/>
+  </file>
+  <file name="src/hxscript/wired/Manifest.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/BytesInput.h"/>
+   <depend name="include/haxe/io/BytesOutput.h"/>
+   <depend name="include/haxe/io/Input.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+   <depend name="include/hxscript/lib/stdlib/BytesTools.h"/>
+   <depend name="include/hxscript/wired/Manifest.h"/>
+  </file>
+  <file name="src/hxscript/lib/stdlib/BytesTools.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/hxscript/lib/stdlib/BytesTools.h"/>
+  </file>
+  <file name="src/haxe/zip/Uncompress.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/BytesBuffer.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+   <depend name="include/haxe/zip/FlushMode.h"/>
+   <depend name="include/haxe/zip/Uncompress.h"/>
+  </file>
+  <file name="src/haxe/zip/FlushMode.cpp" >
+   <depend name="include/haxe/zip/FlushMode.h"/>
+  </file>
+  <file name="src/haxe/zip/Compress.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/zip/Compress.h"/>
+   <depend name="include/haxe/zip/FlushMode.h"/>
+  </file>
+  <file name="src/haxe/iterators/MapKeyValueIterator.cpp" >
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/iterators/MapKeyValueIterator.h"/>
+  </file>
+  <file name="src/haxe/iterators/ArrayIterator.cpp" >
+   <depend name="include/haxe/iterators/ArrayIterator.h"/>
+  </file>
+  <file name="src/haxe/io/Path.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/haxe/io/Path.h"/>
+  </file>
+  <file name="src/haxe/io/Error.cpp" >
+   <depend name="include/haxe/io/Error.h"/>
+  </file>
+  <file name="src/haxe/io/Encoding.cpp" >
+   <depend name="include/haxe/io/Encoding.h"/>
+  </file>
+  <file name="src/haxe/io/BytesOutput.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/BytesBuffer.h"/>
+   <depend name="include/haxe/io/BytesOutput.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+  </file>
+  <file name="src/haxe/io/BytesInput.cpp" >
+   <depend name="include/haxe/io/BytesInput.h"/>
+   <depend name="include/haxe/io/Input.h"/>
+  </file>
+  <file name="src/haxe/io/Input.cpp" >
+   <depend name="include/haxe/io/Input.h"/>
+  </file>
+  <file name="src/haxe/io/BytesBuffer.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/BytesBuffer.h"/>
+  </file>
+  <file name="src/haxe/io/Bytes.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+  </file>
+  <file name="src/haxe/format/JsonParser.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/haxe/format/JsonParser.h"/>
+  </file>
+  <file name="src/haxe/exceptions/NotImplementedException.cpp" >
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/exceptions/NotImplementedException.h"/>
+   <depend name="include/haxe/exceptions/PosException.h"/>
+  </file>
+  <file name="src/haxe/exceptions/PosException.cpp" >
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/exceptions/PosException.h"/>
+  </file>
+  <file name="src/haxe/ds/StringMap.cpp" >
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/iterators/ArrayIterator.h"/>
+   <depend name="include/haxe/iterators/MapKeyValueIterator.h"/>
+  </file>
+  <file name="src/haxe/ds/_List/ListKeyValueIterator.cpp" >
+   <depend name="include/haxe/ds/_List/ListKeyValueIterator.h"/>
+   <depend name="include/haxe/ds/_List/ListNode.h"/>
+  </file>
+  <file name="src/haxe/ds/_List/ListIterator.cpp" >
+   <depend name="include/haxe/ds/_List/ListIterator.h"/>
+   <depend name="include/haxe/ds/_List/ListNode.h"/>
+  </file>
+  <file name="src/haxe/ds/_List/ListNode.cpp" >
+   <depend name="include/haxe/ds/_List/ListNode.h"/>
+  </file>
+  <file name="src/haxe/ds/List.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/haxe/ds/List.h"/>
+   <depend name="include/haxe/ds/_List/ListIterator.h"/>
+   <depend name="include/haxe/ds/_List/ListKeyValueIterator.h"/>
+   <depend name="include/haxe/ds/_List/ListNode.h"/>
+  </file>
+  <file name="src/haxe/ValueException.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/ValueException.h"/>
+  </file>
+  <file name="src/haxe/_Unserializer/NullResolver.cpp" >
+   <depend name="include/haxe/_Unserializer/NullResolver.h"/>
+  </file>
+  <file name="src/haxe/Unserializer.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/Unserializer.h"/>
+   <depend name="include/haxe/_Unserializer/DefaultResolver.h"/>
+   <depend name="include/haxe/_Unserializer/NullResolver.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+   <depend name="include/haxe/ds/List.h"/>
+   <depend name="include/haxe/ds/ObjectMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+  </file>
+  <file name="src/haxe/_Unserializer/DefaultResolver.cpp" >
+   <depend name="include/Type.h"/>
+   <depend name="include/haxe/_Unserializer/DefaultResolver.h"/>
+  </file>
+  <file name="src/haxe/Serializer.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/ValueType.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/Serializer.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+   <depend name="include/haxe/ds/List.h"/>
+   <depend name="include/haxe/ds/ObjectMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/ds/_List/ListNode.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+  </file>
+  <file name="src/haxe/Resource.cpp" >
+   <depend name="include/haxe/Resource.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+  </file>
+  <file name="src/haxe/MainLoop.cpp" >
+   <depend name="include/haxe/MainEvent.h"/>
+   <depend name="include/haxe/MainLoop.h"/>
+  </file>
+  <file name="src/haxe/MainEvent.cpp" >
+   <depend name="include/haxe/MainEvent.h"/>
+  </file>
+  <file name="src/haxe/EntryPoint.cpp" >
+   <depend name="include/haxe/EntryPoint.h"/>
+  </file>
+  <file name="src/sys/thread/_Thread/HaxeThread.cpp" >
+   <depend name="include/sys/thread/EventLoop.h"/>
+   <depend name="include/sys/thread/Mutex.h"/>
+   <depend name="include/sys/thread/_Thread/HaxeThread.h"/>
+  </file>
+  <file name="src/sys/thread/EventLoop.cpp" >
+   <depend name="include/Sys.h"/>
+   <depend name="include/haxe/MainLoop.h"/>
+   <depend name="include/sys/thread/EventLoop.h"/>
+   <depend name="include/sys/thread/Lock.h"/>
+   <depend name="include/sys/thread/Mutex.h"/>
+   <depend name="include/sys/thread/_EventLoop/RegularEvent.h"/>
+  </file>
+  <file name="src/sys/thread/Mutex.cpp" >
+   <depend name="include/sys/thread/Mutex.h"/>
+  </file>
+  <file name="src/gge/script/api/_G2ELogLevel/G2ELogLevel_Impl_.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/script/api/_G2ELogLevel/G2ELogLevel_Impl_.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayValues.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/script/api/G2EGameplayValues.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplaySceneFacade.cpp" >
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2EGameplaySceneFacade.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayResourceFacade.cpp" >
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2EGameplayResourceFacade.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayPermissions.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/script/api/G2EGameplayPermissions.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayObjectFacade.cpp" >
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2EGameplayObjectFacade.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayInputFacade.cpp" >
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2EGameplayInputFacade.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayContext.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/script/api/G2EGameplayApi.h"/>
+   <depend name="include/gge/script/api/G2EGameplayApiVersion.h"/>
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2EGameplayPermissions.h"/>
+   <depend name="include/gge/script/api/G2EGameplayValues.h"/>
+   <depend name="include/gge/script/api/G2ENativeGameplayApi.h"/>
+   <depend name="include/gge/script/api/_G2ELogLevel/G2ELogLevel_Impl_.h"/>
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayApiVersion.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/script/api/G2EGameplayApiVersion.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EGameplayApi.cpp" >
+   <depend name="include/gge/script/api/G2EEngineGameplayBridge.h"/>
+   <depend name="include/gge/script/api/G2EGameplayApi.h"/>
+   <depend name="include/gge/script/api/G2EGameplayApiVersion.h"/>
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2ENativeGameplayApi.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/script/api/G2EEngineGameplayBridge.cpp" >
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/script/api/G2EEngineGameplayBridge.h"/>
+   <depend name="include/gge/script/api/G2ENativeGameplayApi.h"/>
+  </file>
+  <file name="src/gge/script/api/G2ENativeGameplayApi.cpp" >
+   <depend name="include/gge/script/api/G2ENativeGameplayApi.h"/>
+  </file>
+  <file name="src/gge/script/HaxeScriptHost.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/script/HaxeScriptHost.h"/>
+   <depend name="include/gge/script/HaxeScriptPermissionException.h"/>
+   <depend name="include/gge/script/api/G2EGameplayApi.h"/>
+   <depend name="include/gge/script/api/G2EGameplayContext.h"/>
+   <depend name="include/gge/script/api/G2EGameplayInputFacade.h"/>
+   <depend name="include/gge/script/api/G2EGameplayObjectFacade.h"/>
+   <depend name="include/gge/script/api/G2EGameplayResourceFacade.h"/>
+   <depend name="include/gge/script/api/G2EGameplaySceneFacade.h"/>
+   <depend name="include/gge/script/api/G2ENativeGameplayApi.h"/>
+   <depend name="include/gge/script/api/_G2ELogLevel/G2ELogLevel_Impl_.h"/>
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/script/HaxeScriptPermissionException.cpp" >
+   <depend name="include/gge/script/HaxeScriptPermissionException.h"/>
+   <depend name="include/haxe/Exception.h"/>
+  </file>
+  <file name="src/haxe/Exception.cpp" >
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/NativeStackTrace.h"/>
+  </file>
+  <file name="src/gge/framework/object/Sprite.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+   <depend name="include/gge/framework/object/Sprite.h"/>
+  </file>
+  <file name="src/gge/framework/object/Object.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+  </file>
+  <file name="src/gge/framework/game/StateManager.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/game/GameState.h"/>
+   <depend name="include/gge/framework/game/StateManager.h"/>
+  </file>
+  <file name="src/gge/framework/game/GameState.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/internal/CallbackTable.h"/>
+   <depend name="include/gge/framework/game/GameState.h"/>
+   <depend name="include/haxe/StackItem.h"/>
+   <depend name="include/haxe/_CallStack/CallStack_Impl_.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+  </file>
+  <file name="src/sys/io/FileOutput.cpp" >
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+   <depend name="include/sys/io/FileOutput.h"/>
+  </file>
+  <file name="src/haxe/io/Output.cpp" >
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/exceptions/NotImplementedException.h"/>
+   <depend name="include/haxe/exceptions/PosException.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+  </file>
+  <file name="src/haxe/StackItem.cpp" >
+   <depend name="include/haxe/StackItem.h"/>
+  </file>
+  <file name="src/haxe/NativeStackTrace.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/haxe/NativeStackTrace.h"/>
+   <depend name="include/haxe/StackItem.h"/>
+  </file>
+  <file name="src/haxe/_CallStack/CallStack_Impl_.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/haxe/NativeStackTrace.h"/>
+   <depend name="include/haxe/StackItem.h"/>
+   <depend name="include/haxe/_CallStack/CallStack_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxVoidSignal.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxVoidSignal.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxSaveStatus.cpp" >
+   <depend name="include/gge/framework/flixel/util/FlxSaveStatus.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxPalette.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxPalette.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/BytesBuffer.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+   <depend name="include/haxe/io/Path.h"/>
+   <depend name="include/haxe/zip/Uncompress.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+   <depend name="include/sys/io/File.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/_FlxColor/FlxColor_Impl_.cpp" >
+   <depend name="include/gge/framework/flixel/util/_FlxColor/FlxColor_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/VarTween.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/QuadPathTween.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/tween/QuadPathTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/NumTween.cpp" >
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/tween/NumTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/FlxTweenManager.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/tween/AngleTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/ColorTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/tween/NumTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/QuadPathTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/FlxEase.cpp" >
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/ColorTween.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/tween/ColorTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/util/_FlxColor/FlxColor_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/AngleTween.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/tween/AngleTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tween/FlxTween.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/tween/AngleTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/tween/NumTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tool/FlxTimer.cpp" >
+   <depend name="include/gge/framework/flixel/tool/FlxTimer.h"/>
+   <depend name="include/gge/framework/flixel/tool/FlxTimerManager.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/tool/FlxTimerManager.cpp" >
+   <depend name="include/gge/framework/flixel/tool/FlxTimer.h"/>
+   <depend name="include/gge/framework/flixel/tool/FlxTimerManager.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/text/FlxTextFormat.cpp" >
+   <depend name="include/gge/framework/flixel/text/FlxTextFormat.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/text/_FlxTextBorderStyle/FlxTextBorderStyle_Impl_.cpp" >
+   <depend name="include/gge/framework/flixel/text/_FlxTextBorderStyle/FlxTextBorderStyle_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/text/_FlxTextAlign/FlxTextAlign_Impl_.cpp" >
+   <depend name="include/gge/framework/flixel/text/_FlxTextAlign/FlxTextAlign_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/text/_FlxText/FlxTextFieldCompat.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/text/_FlxText/FlxTextFieldCompat.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/text/_FlxText/SharedTextLayoutEntry.cpp" >
+   <depend name="include/gge/engine/graphic/TextLayout.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/text/_FlxText/SharedTextLayoutEntry.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/text/FlxText.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/graphic/TextFormat.h"/>
+   <depend name="include/gge/engine/graphic/TextLayout.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/display/FlxGradientShader.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxMatrix.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxTextFormat.h"/>
+   <depend name="include/gge/framework/flixel/text/_FlxText/FlxTextFieldCompat.h"/>
+   <depend name="include/gge/framework/flixel/text/_FlxText/SharedTextLayoutEntry.h"/>
+   <depend name="include/gge/framework/flixel/text/_FlxTextAlign/FlxTextAlign_Impl_.h"/>
+   <depend name="include/gge/framework/flixel/text/_FlxTextBorderStyle/FlxTextBorderStyle_Impl_.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+   <depend name="include/gge/framework/object/Sprite.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/sound/FlxSoundPlayback.cpp" >
+   <depend name="include/gge/framework/flixel/sound/FlxSoundPlayback.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/sound/_FlxSoundManager/SoundPlaybackRequest.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/_FlxSoundManager/SoundPlaybackRequest.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/sound/SoundClipEntry.cpp" >
+   <depend name="include/gge/framework/flixel/sound/SoundClipEntry.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/sound/FlxSoundGroup.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundGroup.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/sound/FlxSound.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundGroup.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundPlayback.h"/>
+   <depend name="include/gge/framework/flixel/sound/SoundClipEntry.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/NumTween.h"/>
+   <depend name="include/haxe/Resource.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/math/FlxVector3.cpp" >
+   <depend name="include/gge/framework/flixel/math/FlxVector3.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/math/FlxPoint.cpp" >
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxPool.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/math/FlxMatrix4.cpp" >
+   <depend name="include/gge/framework/flixel/math/FlxMatrix4.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxVector3.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/math/FlxMatrix.cpp" >
+   <depend name="include/gge/framework/flixel/math/FlxMatrix.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/gamepad/mappings/FlxGamepadMapping.cpp" >
+   <depend name="include/gge/framework/flixel/input/gamepad/mappings/FlxGamepadMapping.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/gamepad/FlxGamepadButton.cpp" >
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepad.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepadButton.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/gamepad/FlxGamepad.cpp" >
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepad.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepadButton.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/mappings/FlxGamepadMapping.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/_FlxInputSource/FlxInputSource_Impl_.cpp" >
+   <depend name="include/gge/framework/flixel/input/FlxGamepadSnapshot.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputSnapshot.h"/>
+   <depend name="include/gge/framework/flixel/input/_FlxInputSource/FlxInputSource_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxGamepadSnapshot.cpp" >
+   <depend name="include/gge/framework/flixel/input/FlxGamepadSnapshot.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxInputSnapshot.cpp" >
+   <depend name="include/gge/framework/flixel/input/FlxGamepadSnapshot.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputSnapshot.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxInputEvent.cpp" >
+   <depend name="include/gge/framework/flixel/input/FlxInputEvent.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepad.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxInputAction.cpp" >
+   <depend name="include/gge/framework/flixel/input/FlxInputAction.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputSnapshot.h"/>
+   <depend name="include/gge/framework/flixel/input/_FlxInputSource/FlxInputSource_Impl_.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/FlxTypedGroupIterator.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroupIterator.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/_FlxSpriteGroup/SpriteGroupInner.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/_FlxSpriteGroup/SpriteGroupInner.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/_FlxSpriteContainer/SpriteContainer.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/_FlxSpriteContainer/SpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/FlxTypedSpriteContainer.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/_FlxSpriteContainer/SpriteContainer.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/FlxTypedSpriteGroup.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedSpriteGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/_FlxSpriteGroup/SpriteGroupInner.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+   <depend name="include/gge/framework/object/Sprite.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/ObjectMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/graphic/frame/FlxFramesCollection.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/frame/FlxFramesCollection.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/graphic/d3/FlxLight3D.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/d3/FlxLight3D.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/graphic/d3/FlxCamera3D.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/d3/FlxCamera3D.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxMatrix4.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxVector3.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/graphic/_FlxGraphicAsset/FlxGraphicAsset_Impl_.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/_FlxGraphicAsset/FlxGraphicAsset_Impl_.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/graphic/FlxGraphic.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/frame/FlxFramesCollection.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/ObjectMap.h"/>
+  </file>
+  <file name="src/haxe/ds/ObjectMap.cpp" >
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/ObjectMap.h"/>
+   <depend name="include/haxe/iterators/ArrayIterator.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/effect/FlxFlicker.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/effect/FlxFlicker.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/display/FlxGradientShader.cpp" >
+   <depend name="include/gge/framework/flixel/display/FlxGradientShader.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/display/FlxBlackBackgroundShader.cpp" >
+   <depend name="include/gge/framework/flixel/display/FlxBlackBackgroundShader.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/animation/FlxFrame.cpp" >
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxPool.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxPool.cpp" >
+   <depend name="include/gge/framework/flixel/util/FlxPool.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/animation/FlxAnimationSignal.cpp" >
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationSignal.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/animation/FlxAnimationDefinition.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationDefinition.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/animation/FlxAnimateSymbol.cpp" >
+   <depend name="include/gge/framework/flixel/animation/FlxAnimateSymbol.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/animation/FlxAnimationController.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimation.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationController.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationSignal.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/graphic/frame/FlxFramesCollection.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/animation/FlxAnimation.cpp" >
+   <depend name="include/gge/framework/flixel/animation/FlxAnimation.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationController.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationDefinition.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationSignal.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxSubState.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxSprite.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationController.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/display/FlxBlackBackgroundShader.h"/>
+   <depend name="include/gge/framework/flixel/display/FlxGradientShader.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/_FlxGraphicAsset/FlxGraphicAsset_Impl_.h"/>
+   <depend name="include/gge/framework/flixel/graphic/frame/FlxFramesCollection.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxRect.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/BitmapFrontEnd.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+   <depend name="include/gge/framework/object/Sprite.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxObject.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/object/Object.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxGame.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/GameTimer.h"/>
+   <depend name="include/gge/engine/win32/Window.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxGame.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/effect/FlxFlicker.h"/>
+   <depend name="include/gge/framework/flixel/graphic/d3/FlxCamera3D.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputManager.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxMouse.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepadManager.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/CameraFrontEnd.h"/>
+   <depend name="include/gge/framework/flixel/tool/FlxTimer.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTweenManager.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSignals.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxVoidSignal.h"/>
+   <depend name="include/gge/framework/game/GameState.h"/>
+   <depend name="include/gge/framework/game/StateManager.h"/>
+   <depend name="include/haxe/StackItem.h"/>
+   <depend name="include/haxe/_CallStack/CallStack_Impl_.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxG.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/graphic/TextFormat.h"/>
+   <depend name="include/gge/engine/graphic/TextLayout.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/Window.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxGame.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/graphic/d3/FlxCamera3D.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputManager.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxMouse.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepadManager.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxMatrix.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/BitmapFrontEnd.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/CameraFrontEnd.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSignals.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/math/FlxRect.cpp" >
+   <depend name="include/gge/framework/flixel/math/FlxRect.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/sound/FlxSoundManager.cpp" >
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroupIterator.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundGroup.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundManager.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundPlayback.h"/>
+   <depend name="include/gge/framework/flixel/sound/SoundClipEntry.h"/>
+   <depend name="include/gge/framework/flixel/sound/_FlxSoundManager/SoundPlaybackRequest.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxSignals.cpp" >
+   <depend name="include/gge/framework/flixel/util/FlxSignals.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxVoidSignal.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxSave.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/ValueType.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSaveStatus.h"/>
+   <depend name="include/haxe/Serializer.h"/>
+   <depend name="include/haxe/Unserializer.h"/>
+   <depend name="include/haxe/format/JsonParser.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+   <depend name="include/haxe/io/Path.h"/>
+   <depend name="include/haxe/zip/Compress.h"/>
+   <depend name="include/haxe/zip/Uncompress.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+   <depend name="include/sys/io/File.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxMouse.cpp" >
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputManager.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxMouse.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxKeyState.cpp" >
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxKeys.cpp" >
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputManager.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeyState.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/FlxInputManager.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/engine/win32/Window.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxGame.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxGamepadSnapshot.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputAction.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputEvent.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputManager.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputSnapshot.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxKeys.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxMouse.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepad.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepadManager.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/util/FlxSignal.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSignal.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/input/gamepad/FlxGamepadManager.cpp" >
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepad.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepadManager.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSignal.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/system/frontEnds/CameraFrontEnd.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/CameraFrontEnd.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/system/frontEnds/BitmapFrontEnd.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/BitmapFrontEnd.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxCamera.cpp" >
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxMatrix.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxRect.h"/>
+  </file>
+  <file name="src/gge/framework/backend/_Path/BitmapCacheNode.cpp" >
+   <depend name="include/gge/framework/backend/_Path/BitmapCacheNode.h"/>
+  </file>
+  <file name="src/gge/framework/backend/Path.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/path/Path.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/backend/_Path/BitmapCacheNode.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/SoundClipEntry.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/Resource.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+   <depend name="include/sys/FileSystem.h"/>
+  </file>
+  <file name="src/gge/framework/Main.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/win32/Console.h"/>
+   <depend name="include/gge/framework/Entry.h"/>
+   <depend name="include/gge/framework/IntroState.h"/>
+   <depend name="include/gge/framework/Main.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxGame.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+   <depend name="include/soku/Menu.h"/>
+  </file>
+  <file name="src/gge/framework/ThirdPartyBuild.cpp" >
+   <depend name="include/gge/framework/ThirdPartyBuild.h"/>
+  </file>
+  <file name="src/gge/framework/ReleaseTuning.cpp" >
+   <depend name="include/gge/framework/ReleaseTuning.h"/>
+  </file>
+  <file name="src/gge/framework/IntroState.cpp" >
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/IntroState.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSound.h"/>
+   <depend name="include/gge/framework/flixel/sound/FlxSoundPlayback.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxEase.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxState.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxGame.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/FlxSubState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/game/GameState.h"/>
+   <depend name="include/gge/framework/game/StateManager.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/FlxTypedContainer.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/group/FlxTypedGroup.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroupIterator.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/ObjectMap.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/FlxBasic.cpp" >
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxCamera.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+   <depend name="include/gge/framework/flixel/system/frontEnds/CameraFrontEnd.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+  </file>
+  <file name="src/gge/framework/flixel/interfaces/IFlxDestroyable.cpp" >
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/framework/Entry.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/win32/Console.h"/>
+   <depend name="include/gge/framework/Entry.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/FlxGame.h"/>
+   <depend name="include/gge/framework/flixel/FlxState.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedContainer.h"/>
+   <depend name="include/gge/framework/flixel/group/FlxTypedGroup.h"/>
+   <depend name="include/gge/framework/flixel/interfaces/IFlxDestroyable.h"/>
+  </file>
+  <file name="src/gge/engine/win32/Window.cpp" >
+   <depend name="include/gge/engine/internal/CallbackTable.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/FrameScheduler.h"/>
+   <depend name="include/gge/engine/win32/Window.h"/>
+  </file>
+  <file name="src/gge/engine/win32/Input.cpp" >
+   <depend name="include/gge/engine/win32/Input.h"/>
+  </file>
+  <file name="src/gge/engine/win32/GameTimer.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/GameTimer.h"/>
+  </file>
+  <file name="src/gge/engine/win32/FrameScheduler.cpp" >
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/win32/FrameScheduler.h"/>
+  </file>
+  <file name="src/gge/engine/win32/Console.cpp" >
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/win32/Console.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+  </file>
+  <file name="src/gge/engine/path/Path.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/gge/engine/path/Path.h"/>
+  </file>
+  <file name="src/gge/engine/internal/_NativeHandleDiagnostics/Entry.cpp" >
+   <depend name="include/cpp/vm/WeakRef.h"/>
+   <depend name="include/gge/engine/internal/_NativeHandleDiagnostics/Entry.h"/>
+  </file>
+  <file name="src/gge/engine/internal/NativeHandleDiagnostics.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/cpp/vm/WeakRef.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/internal/NativeHandleDiagnostics.h"/>
+   <depend name="include/gge/engine/internal/_NativeHandleDiagnostics/Entry.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+  </file>
+  <file name="src/gge/engine/internal/_CallbackTable/CallbackEntry.cpp" >
+   <depend name="include/gge/engine/internal/_CallbackTable/CallbackEntry.h"/>
+  </file>
+  <file name="src/gge/engine/internal/CallbackTable.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/gge/engine/internal/CallbackTable.h"/>
+   <depend name="include/gge/engine/internal/_CallbackTable/CallbackEntry.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/StackItem.h"/>
+   <depend name="include/haxe/_CallStack/CallStack_Impl_.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+  </file>
+  <file name="src/haxe/ds/IntMap.cpp" >
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/ds/IntMap.h"/>
+   <depend name="include/haxe/iterators/ArrayIterator.h"/>
+  </file>
+  <file name="src/gge/engine/graphic/TextLayout.cpp" >
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/graphic/TextLayout.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+  </file>
+  <file name="src/gge/engine/graphic/TextFormat.cpp" >
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/graphic/TextFormat.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+  </file>
+  <file name="src/gge/engine/graphic/Renderer.cpp" >
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+   <depend name="include/gge/engine/graphic/Renderer.h"/>
+   <depend name="include/gge/engine/graphic/TextFormat.h"/>
+   <depend name="include/gge/engine/graphic/TextLayout.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+  </file>
+  <file name="src/gge/engine/graphic/GraphicsBackend.cpp" >
+   <depend name="include/gge/engine/graphic/GraphicsBackend.h"/>
+  </file>
+  <file name="src/gge/engine/graphic/BitmapData.cpp" >
+   <depend name="include/Std.h"/>
+   <depend name="include/gge/engine/graphic/BitmapData.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/haxe/io/Bytes.h"/>
+  </file>
+  <file name="src/gge/engine/internal/NativeHandle.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/gge/engine/internal/NativeHandle.h"/>
+   <depend name="include/gge/engine/internal/NativeHandleDiagnostics.h"/>
+  </file>
+  <file name="src/cpp/vm/WeakRef.cpp" >
+   <depend name="include/cpp/vm/WeakRef.h"/>
+  </file>
+  <file name="src/haxe/IMap.cpp" >
+   <depend name="include/haxe/IMap.h"/>
+  </file>
+  <file name="src/Type.cpp" >
+   <depend name="include/Reflect.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/Type.h"/>
+   <depend name="include/ValueType.h"/>
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/ValueException.h"/>
+  </file>
+  <file name="src/ValueType.cpp" >
+   <depend name="include/ValueType.h"/>
+  </file>
+  <file name="src/Sys.cpp" >
+   <depend name="include/StringTools.h"/>
+   <depend name="include/Sys.h"/>
+   <depend name="include/haxe/IMap.h"/>
+   <depend name="include/haxe/SysTools.h"/>
+   <depend name="include/haxe/ds/StringMap.h"/>
+   <depend name="include/haxe/io/Input.h"/>
+   <depend name="include/haxe/io/Output.h"/>
+   <depend name="include/sys/io/FileInput.h"/>
+   <depend name="include/sys/io/FileOutput.h"/>
+  </file>
+  <file name="src/StringTools.cpp" >
+   <depend name="include/StringTools.h"/>
+  </file>
+  <file name="src/haxe/SysTools.cpp" >
+   <depend name="include/EReg.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/StringTools.h"/>
+   <depend name="include/haxe/SysTools.h"/>
+  </file>
+  <file name="src/StringBuf.cpp" >
+   <depend name="include/StringBuf.h"/>
+  </file>
+  <file name="src/Std.cpp" >
+   <depend name="include/Std.h"/>
+  </file>
+  <file name="src/Reflect.cpp" >
+   <depend name="include/Reflect.h"/>
+  </file>
+  <file name="src/Lambda.cpp" >
+   <depend name="include/Lambda.h"/>
+   <depend name="include/haxe/ds/List.h"/>
+  </file>
+  <file name="src/IntIterator.cpp" >
+   <depend name="include/IntIterator.h"/>
+  </file>
+  <file name="src/EReg.cpp" >
+   <depend name="include/EReg.h"/>
+   <depend name="include/Std.h"/>
+   <depend name="include/StringBuf.h"/>
+   <depend name="include/haxe/Exception.h"/>
+   <depend name="include/haxe/ValueException.h"/>
+  </file>
+  <file name="src/Date.cpp" >
+   <depend name="include/Date.h"/>
+   <depend name="include/Std.h"/>
+  </file>
+  <file name="src/__boot__.cpp" >
+   <depend name="include/soku/object/GearPosition.h"/>
+   <depend name="include/haxe/zip/FlushMode.h"/>
+   <depend name="include/haxe/io/Error.h"/>
+   <depend name="include/haxe/io/Encoding.h"/>
+   <depend name="include/haxe/StackItem.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSaveStatus.h"/>
+   <depend name="include/ValueType.h"/>
+   <depend name="include/soku/screen/Replay.h"/>
+   <depend name="include/soku/screen/Profile.h"/>
+   <depend name="include/soku/screen/Network.h"/>
+   <depend name="include/soku/screen/Config.h"/>
+   <depend name="include/soku/data/Profile.h"/>
+   <depend name="include/soku/data/Config.h"/>
+   <depend name="include/soku/Select.h"/>
+   <depend name="include/soku/Menu.h"/>
+   <depend name="include/soku/Loading.h"/>
+   <depend name="include/hxscript/wired/Manifest.h"/>
+   <depend name="include/haxe/Unserializer.h"/>
+   <depend name="include/haxe/Serializer.h"/>
+   <depend name="include/sys/thread/_Thread/HaxeThread.h"/>
+   <depend name="include/gge/script/HaxeScriptHost.h"/>
+   <depend name="include/gge/framework/game/GameState.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxVoidSignal.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxPalette.h"/>
+   <depend name="include/gge/framework/flixel/tween/VarTween.h"/>
+   <depend name="include/gge/framework/flixel/tween/FlxTween.h"/>
+   <depend name="include/gge/framework/flixel/tool/FlxTimer.h"/>
+   <depend name="include/gge/framework/flixel/text/FlxText.h"/>
+   <depend name="include/gge/framework/flixel/math/FlxPoint.h"/>
+   <depend name="include/gge/framework/flixel/input/gamepad/FlxGamepad.h"/>
+   <depend name="include/gge/framework/flixel/input/FlxInputAction.h"/>
+   <depend name="include/gge/framework/flixel/graphic/FlxGraphic.h"/>
+   <depend name="include/gge/framework/flixel/effect/FlxFlicker.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxFrame.h"/>
+   <depend name="include/gge/framework/flixel/animation/FlxAnimationDefinition.h"/>
+   <depend name="include/gge/framework/flixel/FlxSprite.h"/>
+   <depend name="include/gge/framework/flixel/FlxObject.h"/>
+   <depend name="include/gge/framework/flixel/FlxG.h"/>
+   <depend name="include/gge/framework/flixel/util/FlxSave.h"/>
+   <depend name="include/gge/framework/backend/Path.h"/>
+   <depend name="include/gge/framework/IntroState.h"/>
+   <depend name="include/gge/framework/flixel/FlxBasic.h"/>
+   <depend name="include/gge/framework/Entry.h"/>
+   <depend name="include/gge/engine/win32/Input.h"/>
+   <depend name="include/gge/engine/win32/Console.h"/>
+   <depend name="include/gge/engine/internal/NativeHandleDiagnostics.h"/>
+   <depend name="include/gge/engine/internal/CallbackTable.h"/>
+   <depend name="include/haxe/SysTools.h"/>
+   <depend name="include/EReg.h"/>
+  </file>
+  <file name="src/__files__.cpp" if='HXCPP_DEBUGGER'>
+  </file>
+   <file name="${HXCPP}/src/hx/NoFiles.cpp" unless="HXCPP_DEBUGGER" />
+  <file name="src/__resources__.cpp" >
+  </file>
+</files>
+<files id="__lib__">
+<compilerflag value="-Iinclude"/>
+  <file name="src/__lib__.cpp" >
+   <depend name="include/gge/framework/Main.h"/>
+   <depend name="include/sys/thread/_Thread/Thread_Impl_.h"/>
+  </file>
+</files>
+<files id="__main__">
+<compilerflag value="-Iinclude"/>
+  <file name="src/__main__.cpp" >
+   <depend name="include/gge/framework/Main.h"/>
+   <depend name="include/sys/thread/_Thread/Thread_Impl_.h"/>
+  </file>
+</files>
+<files id="__resources__">
+<file name="src/resources/__res_0.cpp" tags="optim-none" />
+<file name="src/resources/__res_1.cpp" tags="optim-none" />
+<file name="src/resources/__res_2.cpp" tags="optim-none" />
+</files>
+<files id="__externs__">
+</files>
+<set name="HAXE_OUTPUT" value="Main" />
+<include name="${HXCPP}/build-tool/BuildCommon.xml"/>
+<include name="${HXCPP}/src/hx/libs/regexp/Build.xml"/>
+<include name="${HXCPP}/src/hx/libs/std/Build.xml"/>
+<include name="${HXCPP}/src/hx/libs/std/Build.xml"/>
+
+<files id="__externs__">
+    <compilerflag value="/arch:AVX2"/>
+</files>
+
+
+<files id="__third_party__" cxx_standard="17">
+    <compilerflag value="-I..\..\src\gge"/>
+    <compilerflag value="-I..\..\src\gge\core"/>
+    <compilerflag value="/std:c++17"/>
+    <compilerflag value="/utf-8"/>
+    <compilerflag value="/DNOMINMAX"/>
+    <compilerflag value="/DWIN32_LEAN_AND_MEAN"/>
+    <compilerflag value="/DUNICODE"/>
+    <compilerflag value="/D_UNICODE"/>
+    <compilerflag value="/D_CRT_SECURE_NO_WARNINGS"/>
+    <compilerflag value="/w"/>
+    <file name="..\..\src\gge\core\library\stb_vorbis_build.c"/>
+    <file name="..\..\src\gge\core\interface\UUID.cpp"/>
+</files>
+<target id="haxe">
+    <files id="__third_party__"/>
+</target>
+
+
+<files id="__externs__" cxx_standard="17">
+    <compilerflag value="-I..\..\src\gge"/>
+    <compilerflag value="-I..\..\src\gge\core"/>
+    <compilerflag value="/std:c++17"/>
+    <compilerflag value="/utf-8"/>
+    <compilerflag value="/DNOMINMAX"/>
+    <compilerflag value="/DWIN32_LEAN_AND_MEAN"/>
+    <compilerflag value="/DUNICODE"/>
+    <compilerflag value="/D_UNICODE"/>
+    <compilerflag value="/D_CRT_SECURE_NO_WARNINGS"/>
+    <compilerflag value="/Gd"/>
+
+    <file name="..\..\src\gge\abi\Common.cpp"/>
+
+    <file name="..\..\src\gge\abi\win32\ABISystemInfo.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIConsole.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABICpuUsageMonitor.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIGameTimer.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIFrameScheduler.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIInput.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIPower.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIDisplay.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIDialog.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIClipboard.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIWindow.cpp"/>
+    <file name="..\..\src\gge\abi\win32\ABIAudio.cpp"/>
+
+    <file name="..\..\src\gge\abi\graphic\ABICom.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIRenderer.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIRendererDevice.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIRenderer2D.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIRendererText.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIRenderTarget.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIOpenGLRenderer.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABIBitmapData.cpp"/>
+    <file name="..\..\src\gge\abi\graphic\ABITextureAtlas.cpp"/>
+
+    <file name="..\..\src\gge\core\assets\TextureAtlas.cpp"/>
+
+    <file name="..\..\src\gge\abi\object\ABIObject.cpp"/>
+    <file name="..\..\src\gge\abi\object\ABISprite.cpp"/>
+    <file name="..\..\src\gge\abi\object\ABICamera2D.cpp"/>
+
+    <file name="..\..\src\gge\abi\game\ABIGameObject.cpp"/>
+    <file name="..\..\src\gge\abi\game\ABIGameState.cpp"/>
+    <file name="..\..\src\gge\abi\game\ABIStateManager.cpp"/>
+
+    <file name="..\..\src\gge\abi\interface\ABIUUID.cpp"/>
+    <file name="..\..\src\gge\abi\script\ABILuaMod.cpp"/>
+
+    <file name="..\..\src\gge\core\ResourceManager.cpp"/>
+    <file name="..\..\src\gge\core\resource\AsyncLoader.cpp"/>
+    <file name="..\..\src\gge\core\resource\GpuUploadQueue.cpp"/>
+    <file name="..\..\src\gge\core\resource\AssetRegistry.cpp"/>
+    <file name="..\..\src\gge\core\resource\ResourceCache.cpp"/>
+    <file name="..\..\src\gge\core\resource\AssetLoader.cpp"/>
+    <file name="..\..\src\gge\core\resource\ResourceDependency.cpp"/>
+    <file name="..\..\src\gge\core\resource\ResourceWatcher.cpp"/>
+    <file name="..\..\src\gge\core\resource\AssetPipeline.cpp"/>
+    <file name="..\..\src\gge\core\plugin\PluginRuntimeEvents.cpp"/>
+    <file name="..\..\src\gge\core\plugin\PluginRuntimePermissions.cpp"/>
+    <file name="..\..\src\gge\core\plugin\PluginRuntimeServices.cpp"/>
+    <file name="..\..\src\gge\core\plugin\PluginRuntimeHost.cpp"/>
+    <file name="..\..\src\gge\core\plugin\PluginRuntimeLoad.cpp"/>
+    <file name="..\..\src\gge\core\plugin\PluginRuntime.cpp"/>
+    <file name="..\..\src\gge\core\log\Logger.cpp"/>
+    <file name="..\..\src\gge\core\script\LuaScriptRuntime.cpp"/>
+    <file name="..\..\src\gge\core\script\LuaGameplayMod.cpp"/>
+
+    <file name="..\..\src\gge\core\network\socket\SocketRuntime.cpp"/>
+    <file name="..\..\src\gge\core\network\socket\UdpSocket.cpp"/>
+    <file name="..\..\src\gge\core\network\udp\ReliableUdp.cpp"/>
+    <file name="..\..\src\gge\core\network\socket\TcpSocket.cpp"/>
+    <file name="..\..\src\gge\core\network\http\HttpRequest.cpp"/>
+    <file name="..\..\src\gge\core\network\http\HttpResponseParser.cpp"/>
+    <file name="..\..\src\gge\core\network\http\HttpClient.cpp"/>
+    <file name="..\..\src\gge\core\network\http\TlsClient.cpp"/>
+    <file name="..\..\src\gge\core\network\transport\ClientTransport.cpp"/>
+    <file name="..\..\src\gge\core\network\transport\ServerTransport.cpp"/>
+    <file name="..\..\src\gge\core\network\session\RemoteSession.cpp"/>
+    <file name="..\..\src\gge\core\network\session\LocalSession.cpp"/>
+    <file name="..\..\src\gge\core\network\session\SessionAdapters.cpp"/>
+    <file name="..\..\src\gge\core\network\session\SessionSync.cpp"/>
+    <file name="..\..\src\gge\core\network\discovery\UPnP.cpp"/>
+
+    <file name="..\..\src\gge\core\object\Basic.cpp"/>
+    <file name="..\..\src\gge\core\object\Object.cpp"/>
+    <file name="..\..\src\gge\core\object\Sprite.cpp"/>
+    <file name="..\..\src\gge\core\object\Transform2D.cpp"/>
+    <file name="..\..\src\gge\core\object\DirtyTransform.cpp"/>
+    <file name="..\..\src\gge\core\object\Camera2D.cpp"/>
+    <file name="..\..\src\gge\core\game\GameException.cpp"/>
+    <file name="..\..\src\gge\core\game\GameState.cpp"/>
+    <file name="..\..\src\gge\core\game\StateManager.cpp"/>
+
+    <file name="..\..\src\gge\core\instance\FrameTimeMonitor.cpp"/>
+    <file name="..\..\src\gge\core\instance\GameLoop.cpp"/>
+    <file name="..\..\src\gge\core\instance\GameInstance.cpp"/>
+
+    <file name="..\..\src\gge\core\scene\Transform2D.cpp"/>
+    <file name="..\..\src\gge\core\scene\GameObject.cpp"/>
+    <file name="..\..\src\gge\core\scene\ObjectGroup.cpp"/>
+    <file name="..\..\src\gge\core\scene\Scene.cpp"/>
+    <file name="..\..\src\gge\core\scene\SceneManager.cpp"/>
+
+    <file name="..\..\src\gge\core\graphic\Renderer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\Render.cpp"/>
+    <file name="..\..\src\gge\core\graphic\Render2D.cpp"/>
+    <file name="..\..\src\gge\core\graphic\PrimitiveRenderer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteBatchKey.cpp"/>
+    <file name="..\..\src\gge\core\graphic\DynamicInstanceRingBuffer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteCulling.cpp"/>
+    <file name="..\..\src\gge\core\graphic\GpuUploadStats.cpp"/>
+    <file name="..\..\src\gge\core\graphic\FrameTimeStats.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteRenderer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteBatcher.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteGpuUploader.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteShaderManager.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteDrawExecutor.cpp"/>
+    <file name="..\..\src\gge\core\graphic\SpriteTextureCache.cpp"/>
+    <file name="..\..\src\gge\core\graphic\TextRenderer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\GpuProfiler.cpp"/>
+    <file name="..\..\src\gge\core\graphic\PipelineStateCache.cpp"/>
+    <file name="..\..\src\gge\core\graphic\ShaderCache.cpp"/>
+    <file name="..\..\src\gge\core\graphic\Device.cpp"/>
+    <file name="..\..\src\gge\core\graphic\Swapchain.cpp"/>
+    <file name="..\..\src\gge\core\graphic\Backbuffer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\RenderTargetView.cpp"/>
+    <file name="..\..\src\gge\core\graphic\OpenGLRenderer.cpp"/>
+    <file name="..\..\src\gge\core\graphic\image\PngBitmap.cpp"/>
+
+    <file name="..\..\src\gge\core\win32\SystemInfo.cpp"/>
+    <file name="..\..\src\gge\core\win32\Console.cpp"/>
+    <file name="..\..\src\gge\core\win32\GameTimer.cpp"/>
+    <file name="..\..\src\gge\core\win32\FrameScheduler.cpp"/>
+    <file name="..\..\src\gge\core\win32\InputContext.cpp"/>
+    <file name="..\..\src\gge\core\win32\Input.cpp"/>
+    <file name="..\..\src\gge\core\win32\Power.cpp"/>
+    <file name="..\..\src\gge\core\win32\Display.cpp"/>
+    <file name="..\..\src\gge\core\win32\Dialog.cpp"/>
+    <file name="..\..\src\gge\core\win32\WindowRenderHost.cpp"/>
+    <file name="..\..\src\gge\core\win32\WindowMessages.cpp"/>
+    <file name="..\..\src\gge\core\win32\Window.cpp"/>
+    <file name="..\..\src\gge\core\win32\Audio.cpp"/>
+</files>
+<files id="haxe">
+    <compilerflag value="-I..\..\src\gge"/>
+    <compilerflag value="-I..\..\src\gge\core"/>
+    <compilerflag value="/utf-8"/>
+</files>
+<target id="haxe">
+    <lib base="Psapi"/>
+    <lib base="Advapi32"/>
+    <lib base="User32"/>
+    <lib base="Gdi32"/>
+    <lib base="Ole32"/>
+    <lib base="OleAut32"/>
+    <lib base="Shell32"/>
+    <lib base="Comdlg32"/>
+    <lib base="Shcore"/>
+    <lib base="D3d11"/>
+    <lib base="Dxgi"/>
+    <lib base="D2d1"/>
+    <lib base="Dwrite"/>
+    <lib base="Windowscodecs"/>
+    <lib base="Opengl32"/>
+    <lib base="Mmdevapi"/>
+    <lib base="Ws2_32"/>
+    <lib base="Secur32"/>
+    <lib base="Crypt32"/>
+    <lib name="..\..\src\gge\core\library\LuaJIT-2.1\lib\x64\lua51.lib"/>
+</target>
+
+<include name="${HXCPP}/src/hx/libs/zlib/Build.xml" />
+<include name="${HXCPP}/src/hx/libs/zlib/Build.xml"/>
+<include name="${HXCPP}/src/hx/libs/std/Build.xml"/>
+<error value="Hxcpp is out of date - please update" unlessApi="430" />
+</xml>

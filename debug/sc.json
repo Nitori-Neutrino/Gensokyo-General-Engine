@@ -1,0 +1,129 @@
+{
+    "source":  "build/cpp/assets/image/select/scenario/sc.dat",
+    "constant":  4,
+    "imageCount":  6,
+    "nodeCount":  8,
+    "imageTableOffset":  8,
+    "nodeTableOffset":  237,
+    "nodeRecordSize":  "variable",
+    "images":  [
+                   {
+                       "index":  0,
+                       "name":  "00a_character_select.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  640,
+                       "height":  16
+                   },
+                   {
+                       "index":  1,
+                       "name":  "bg_cursor2.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  317,
+                       "height":  58
+                   },
+                   {
+                       "index":  2,
+                       "name":  "c_CharacterSelect.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  12,
+                       "height":  118
+                   },
+                   {
+                       "index":  3,
+                       "name":  "c_ScenarioSelect1.bmp",
+                       "x":  0,
+                       "y":  4,
+                       "width":  12,
+                       "height":  110
+                   },
+                   {
+                       "index":  4,
+                       "name":  "chr_profile1.bmp",
+                       "x":  0,
+                       "y":  12,
+                       "width":  216,
+                       "height":  20
+                   },
+                   {
+                       "index":  5,
+                       "name":  "title.bmp",
+                       "x":  0,
+                       "y":  0,
+                       "width":  640,
+                       "height":  16
+                   }
+               ],
+    "nodes":  [
+                  {
+                      "order":  0,
+                      "id":  500,
+                      "flags":  0,
+                      "imageIndex":  1,
+                      "x":  323,
+                      "y":  203,
+                      "z":  0
+                  },
+                  {
+                      "order":  1,
+                      "id":  501,
+                      "flags":  0,
+                      "imageIndex":  2,
+                      "x":  625,
+                      "y":  173,
+                      "z":  0
+                  },
+                  {
+                      "order":  2,
+                      "id":  502,
+                      "flags":  0,
+                      "imageIndex":  3,
+                      "x":  625,
+                      "y":  173,
+                      "z":  0
+                  },
+                  {
+                      "order":  3,
+                      "id":  300,
+                      "flags":  0,
+                      "imageIndex":  4,
+                      "x":  32,
+                      "y":  380,
+                      "z":  0
+                  },
+                  {
+                      "order":  4,
+                      "id":  100,
+                      "flags":  1,
+                      "x":  484,
+                      "y":  273
+                  },
+                  {
+                      "order":  5,
+                      "id":  400,
+                      "flags":  0,
+                      "imageIndex":  5,
+                      "x":  0,
+                      "y":  0,
+                      "z":  0
+                  },
+                  {
+                      "order":  6,
+                      "id":  401,
+                      "flags":  0,
+                      "imageIndex":  0,
+                      "x":  0,
+                      "y":  0,
+                      "z":  0
+                  },
+                  {
+                      "order":  7,
+                      "id":  200,
+                      "flags":  1,
+                      "x":  352,
+                      "y":  201
+                  }
+              ]
+}

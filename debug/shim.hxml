@@ -1,0 +1,13 @@
+# `src/flixel` 兼容层的类型检查（只做类型解析，不生成产物）
+# 用法：haxe debug/shim.hxml
+# 注意：必须显式给 cpp 目标，`--no-output` 默认走 cross 目标会导致
+#       `cpp.*` 包不可用（G2E 的渲染层用 cpp.UInt64 / cpp.NativeArray）。
+-cp src
+-cp debug
+-main ShimCheck
+-cpp build/cpp_shim
+--no-output
+
+-D HXCPP_M64
+-D analyzer-optimize
+-D no-deprecation-warnings
