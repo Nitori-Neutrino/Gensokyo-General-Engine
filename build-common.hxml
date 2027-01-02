@@ -1,0 +1,22 @@
+# Shared build config for console targets (smoke / bench / debug checks).
+# 维护者说明：debug/smoke.hxml 与 debug/bench.hxml 通过本文件继承公共配置；
+# 默认 GUI 构建 build.hxml 仍自带完整配置并追加 -D no-console。
+-cp src
+-main gge.framework.Main
+-cpp build\cpp
+
+# Haxe 高级脚本（hxscript 解释器）
+-lib hxscript
+-D hxscript_keep=gge.script.HaxeScriptHost
+
+-D HXCPP_M64
+-D HXCPP_GC_DYNAMIC_SIZE
+-D G2E_AVX2
+
+-D source_header=Engine Made by Kawashiro Industry - Nitori Neutrino (Using Haxe 4.3.7)
+-D analyzer-optimize
+--dce full
+
+--resource assets/ICON.PNG@COM_ICON
+--resource assets/TEXT.PNG@COM_TEXT
+--resource assets/033.wav@INTRO_SND

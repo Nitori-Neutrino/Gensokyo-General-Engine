@@ -1,0 +1,31 @@
+# Default build: Windows GUI Subsystrm (Don't show the console window).
+-cp src
+-main gge.framework.Main
+-cpp build\cpp
+
+# Include HxScript Lib
+-lib hxscript
+-D hxscript_keep=gge.script.HaxeScriptHost
+
+# HxCpp flags
+-D HXCPP_M64
+-D HXCPP_GC_DYNAMIC_SIZE
+# HxScript CppIa
+-D hxscript_cppia
+
+# Enable AVX2 (Supported platfrom: after Skylake (included Skylake))
+-D G2E_AVX2
+
+-D source_header=Engine Made by Kawashiro Industry - Nitori Neutrino (Using Haxe 4.3.7)
+-D analyzer-optimize
+--dce full
+
+# Included assets
+--resource assets/ICON.PNG@COM_ICON
+--resource assets/TEXT.PNG@COM_TEXT
+--resource assets/033.wav@INTRO_SND
+
+# Disable console when you are not Developer
+-D no-console
+# Why cppia need this flag
+-D scriptable
